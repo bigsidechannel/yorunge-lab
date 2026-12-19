@@ -2,11 +2,11 @@
 
 [Belge rehberi](docs/README.md) · [Sürüm geçmişi](CHANGELOG.md) · [Sürüm politikası](docs/SURUMLER.md)
 
-Yörünge Lab, geliştirmeyi planladığımız **mathot** motorunun ilk oyunu.
+Yörünge Lab, geliştirmeye başladığımız **mathot** motorunun ilk oyunu.
 [Ayrı motor deposundaki taslak](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md) önce 2D çizimi, ileride 3D’ye genişlemeyi
 öngörüyor. Aşağıdaki çalıştırma adımları mevcut prototip içindir.
 
-**Yeni bir modelle başlarken** — “Önce kökteki [AGENTS.md](AGENTS.md) dosyasını ve yönlendirdiği belgeleri oku. Git durumunu kontrol et. Tasarımda kaldığımız yerden devam et.”
+**Yeni oturum** — Motor geliştirmesi için [mathot devir rehberini](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md) kullan. Oyun için [Yörünge Lab devir rehberini](docs/DURUM.md) oku.
 
 [Tasarım soruları](docs/TASLAK.md) · [Hatalardan öğrenme](docs/DERSLER.md) · [Kaynak ihtiyaçları](docs/IHTIYACLAR.md)
 

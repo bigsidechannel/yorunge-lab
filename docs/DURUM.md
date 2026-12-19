@@ -1,5 +1,22 @@
 # Projeye dönüş
 
+## Yeni oturumda nereden devam edilir?
+
+19 Aralık 2026 itibarıyla aktif çalışma **mathot motorunda**. Bu makinede
+`cd ~/Projects/mathot && codex` ile aç. Sonraki modele şu mesajı ver.
+
+> mathot deposunda AGENTS.md ve docs/DURUM.md dosyalarını oku. Yerel Git durumunu ve GitHub'daki güncel işi doğrula. Sıradaki açık işten tek bir küçük adımla devam et. Testleri, belgeleri ve GitHub eşitlemesini tamamla.
+
+[Motor devir belgesi](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
+güncel işin kaynağıdır. Devir anında sırada **mathot #4** SDL3 penceresi var.
+**yorunge-lab #4** GitHub Actions bakımıdır. İş numaralarını depo adıyla kullan.
+
+## Yörünge Lab oyununa dönüldüğünde
+
+[Oyun v0.1.0](https://github.com/bigsidechannel/yorunge-lab/tree/v0.1.0)
+ile motor sürümleri bağımsızdır. Oyun için bu depoda AGENTS.md ve
+docs/DURUM.md dosyalarını oku. Oyunun kodlaması duraklatıldı.
+
 **Çalışan sürüm** — Üç görev, açı ve hız kontrolü, parabol önizlemesi,
 engel çarpışması ve son 12 atışın grafiği var. Kayıtlar görevler arasında
 taşınmıyor. Oynanabilir sürümün ilk commit'i `e8890e4`.

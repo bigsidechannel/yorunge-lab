@@ -3,6 +3,10 @@
 Bu depo 11. sınıf matematik projesidir. Türkçe iletişim kur. Eski sohbeti
 veya belirli bir bilgisayarı varsayma. Kullanıcının güncel isteği önceliklidir.
 
+Motor üzerinde devam edilecekse [devir rehberindeki](docs/DURUM.md)
+ayrı mathot deposuna geç ve onun AGENTS.md dosyasını uygula. Aşağıdaki
+tasarım aşaması kısıtı Yörünge Lab oyununa aittir.
+
 ## Yetki ve kapsam
 
 Mimariyi ve oyun kurallarını kullanıcı belirler. Mevcut prototip bir
