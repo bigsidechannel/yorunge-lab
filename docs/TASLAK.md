@@ -29,7 +29,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 ## Üçüncü tur · Mimari sınırlar
 
 - **M3** [Başka oyunlarda da kullanılabilecek küçük bir motor hedeflendi](KARARLAR.md#007).
-- **M4** Fizik, deney verisi, sahne yönetimi, çizim ve girdi hangi modüllerde olsun? Modüller birbirine hangi verileri iletebilsin?
+- **M4** [Çalışma zamanı kararları](KARARLAR.md#012) alındı. Oyun hangi çizim verilerini motora iletecek ve bu veriler ne kadar süre geçerli olacak?
 - **M5** [Yardımcı kütüphane politikası seçildi](KARARLAR.md#009). Çevrimdışı derleme veya tek klasörle taşınabilir dağıtım gerekiyor mu?
 - **M6** Görevler kod içinde mi, düzenlenebilir dosyalarda mı olsun? Sürüm değiştiğinde eski kayıtlar korunacak mı?
 - **M7** C kodunda isimlendirme, bellek sahipliği, hata dönüşleri ve günlükleme için hangi kuralları istiyorsun?

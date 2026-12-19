@@ -106,3 +106,18 @@ Uyumluluk doğrulanınca oyun deposundaki referansı ve sürüm notlarını gün
 Kod ve API adları İngilizce, açıklamalar ve teknik belgeler Türkçe olacak.
 Her modül kendi README.md dosyasını taşıyacak. Dışarıya açık C bildirimleri
 Doxygen biçiminde açıklanacak. Otomatik HTML üretimi sonraki aşamadır.
+
+<a id="012"></a>
+## 012 · mathot çalışma zamanı ile entegrasyon
+
+[Motor tasarımında](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md)
+eylem eşleme, sabit fizik adımıyla bağımsız görüntü üretimi, sahne yönetimi
+ve TOML ayar dosyaları onaylandı. Oyun, hangi eylemin atışı başlattığını
+ve bir görev bittiğinde hangi sahneye geçileceğini belirleyecek.
+
+Örneğin Boşluk ve Enter aynı fırlatma eylemine bağlanabilir. Fizik bir karede
+birden fazla kez ilerlese bile tek basış yalnızca bir kez işlenmeli. Ayarlar
+için TOML seçimi, görev ve deney verilerinin dosya biçimini belirlemiyor.
+
+Mevcut prototip tuşları doğrudan işler ve değişken süreyle ilerler. Bu
+tasarım kararı mevcut oyun davranışını veya sürümünü değiştirmedi.

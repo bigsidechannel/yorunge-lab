@@ -18,6 +18,8 @@ Mevcut prototip hâlâ SDL_Renderer ve Cairo kullanıyor.
 bir depodur. [Statik kütüphane ve ileride editör](KARARLAR.md#010)
 kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk çalışan motor sürümünü bekliyor. Bugünkü prototip tek başına derlenir.
 
+[Girdi, zaman, sahne ve ayar kararları](KARARLAR.md#012) hedef mimariye aittir.
+
 **Sıradaki adım** — [M4 taslağı](TASLAK.md) üzerinden mathot ile oyunun
 hangi verileri paylaşacağını netleştir. Sonra öğrenme hedefleri ve oyun
 kurallarına geç. V1 için görsel tarz hâlâ açık.
