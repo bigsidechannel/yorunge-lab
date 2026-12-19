@@ -64,8 +64,11 @@ adımı doğrula, Git ile eşitle ve sonraki kararı görünür bırak.
 ## Git ile eşitleme
 
 Her küçük, doğrulanmış değişikliği aynı çalışma turunda commit et ve
-kullanıcının dal tercihine göre origin'e gönder. Bu kural belgeleri de kapsar.
-Mevcut akış main üzerinde. Kullanıcı farklı bir dal düzeni seçerse onu uygula.
+origin'e gönder. Bu kural belgeleri de kapsar. Küçük ve test edilmiş işler
+doğrudan main'e gidebilir. Gerektiğinde iş dalı aç, doğrula ve birleştirmeyi
+kendin tamamla. Yarım işleri main'e taşıma. Birleştirmeden sonra main ile
+origin/main eşitliğini ve CI sonucunu doğrula. Rutin işlemleri kullanıcıya
+bırakma. Karar gerektiren çatışmaları veya giderilemeyen engelleri bildir.
 Kullanıcıya ait ilgisiz değişiklikleri veya bilinmeyen commit'leri gönderme.
 Boş commit üretme. Force push yapma.
 

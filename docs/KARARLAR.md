@@ -35,3 +35,11 @@ Kullanıcı M1 için her iki sistemi seçti. Mimari ve bağımlılıklar iki
 platformda da çalışacak şekilde değerlendirilecek. Mevcut Linux testleri
 Windows uyumluluğunu kanıtlamaz. Windows derleme ve grafik testi ayrıca
 yapılacak. Okul bilgisayarının sürücü ve kurulum koşulları henüz bilinmiyor.
+
+<a id="005"></a>
+## 005 · Git sorumluluğu
+
+Kullanıcı G1 için Git işlemlerini modele devretti. Tamamlanan değişiklikleri
+test edip main'e gönder. İş dalı isteğe bağlıdır. Açılırsa testi, güvenli
+birleştirmeyi ve son doğrulamayı model yürütür. Rutin Git adımları için
+kullanıcıya iş bırakma. Çözülemeyen engelleri ve gerekli kararları bildir.

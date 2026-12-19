@@ -9,8 +9,8 @@ taşınmıyor. Oynanabilir sürümün ilk commit'i `e8890e4`.
 **Aşama** — Mimari ve oyun kurallarını kullanıcı belirliyor. Oyun
 geliştirme duraklatıldı. Açık GitHub önerileri uygulama talimatı değildir.
 
-**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) M2 ve G1
-yanıtlarını netleştir. Sonra öğrenme hedefleri ve oyun kurallarına geç.
+**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) M2 karşılaştırmasını
+kullanıcıyla değerlendir ve seçimini kaydet. Sonra öğrenme hedefleri ve oyun kurallarına geç.
 Yeni oturumda cevaplanmış soruları tekrarlama.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve

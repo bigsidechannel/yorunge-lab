@@ -15,7 +15,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 
 - **M1** [Linux ve Windows seçildi](KARARLAR.md#004). Okul bilgisayarında Vulkan, sürücü kurulumu ve internet erişimi var mı?
 - **M2** Karşılaştırma aşağıda, seçim açık. SDL3 pencereyi ve girdiyi yönetecek. Çizimde SDL3’ün Vulkan arka ucu yeterli mi, yoksa Vulkan aygıtını, komutlarını ve shader'ları doğrudan C kodundan mı yönetmek istiyorsun?
-- **G1** Test edilen küçük değişiklikler doğrudan main'e mi gönderilsin, yoksa iş başına ayrı dal açılıp birleştirmeyi sen mi yapacaksın?
+- **G1** [Test edilmiş işler main’e gider, iş dallarını model birleştirir](KARARLAR.md#005).
 
 ## İkinci tur · Öğrenme ve oyun kuralları
 
