@@ -14,6 +14,10 @@ geliştirme duraklatıldı. Açık GitHub önerileri uygulama talimatı değildi
 kullanılacak. [Temel sistemleri kendimiz yazacağız](KARARLAR.md#009).
 Mevcut prototip hâlâ SDL_Renderer ve Cairo kullanıyor.
 
+**Depolar** — [mathot](https://github.com/bigsidechannel/mathot) ayrı
+bir depodur. [Statik kütüphane ve ileride editör](KARARLAR.md#010)
+kararlaştırıldı. Bugünkü prototip tek başına derlenir.
+
 **Sıradaki adım** — [M4 taslağı](TASLAK.md) üzerinden mathot ile oyunun
 hangi verileri paylaşacağını netleştir. Sonra öğrenme hedefleri ve oyun
 kurallarına geç. V1 için görsel tarz hâlâ açık.

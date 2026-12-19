@@ -1,7 +1,7 @@
 # Yörünge Lab
 
 Yörünge Lab, geliştirmeyi planladığımız **mathot** motorunun ilk oyunu.
-[Motor taslağı](docs/TASLAK.md) önce 2D çizimi, ileride 3D’ye genişlemeyi
+[Ayrı motor deposundaki taslak](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md) önce 2D çizimi, ileride 3D’ye genişlemeyi
 öngörüyor. Aşağıdaki çalıştırma adımları mevcut prototip içindir.
 
 **Yeni bir modelle başlarken** — “Önce kökteki [AGENTS.md](AGENTS.md) dosyasını ve yönlendirdiği belgeleri oku. Git durumunu kontrol et. Tasarımda kaldığımız yerden devam et.”

@@ -80,3 +80,12 @@ Temel motor sistemlerini C23 ile kendimiz yazacağız. SDL3 ve Vulkan
 ses dosyası okuma gibi yardımcı işler için kütüphane kullanılabilir.
 Seçim sırasında lisansı, Linux ve Windows desteğini ve derleme maliyetini
 değerlendireceğiz. Bu karar belirli bir ek kütüphaneyi zorunlu kılmıyor.
+
+<a id="010"></a>
+## 010 · Ayrı depolar, statik kütüphane ve editör
+
+[mathot](https://github.com/bigsidechannel/mathot) bağımsız motor deposudur.
+Yörünge Lab oyununun kodu ve varlıkları bu depoda kalır. Motorun ilk
+çıktısı statik kütüphane olacak. Oyun ileride bu kütüphaneye bağlanacak.
+Motorun nasıl dağıtılacağı ve sürümünün nasıl sabitleneceği henüz açık.
+Görsel editör motorun temel sistemlerinden sonra geliştirilecek.

@@ -15,6 +15,13 @@ Uygulama başladığında da her seferinde tek, sınanabilir bir adım hedefle.
 Çıktıyı ve kabul ölçütünü belirt. Bütün oyunu tek turda üretme. Tamamlanan
 adımı doğrula, Git ile eşitle ve sonraki kararı görünür bırak.
 
+## Depo sınırı
+
+Bu depo yalnızca Yörünge Lab oyununa aittir. Motor kodu, motor belgeleri
+ve motora özgü işler ayrı bigsidechannel/mathot deposunda tutulur.
+İki depoyu ilgilendiren değişikliklerde her birinin AGENTS.md dosyasını
+oku, Git durumunu ve gönderimini ayrı doğrula. Yerel klasör adı varsayma.
+
 ## Oturum başında
 
 1. README.md, docs/DURUM.md, docs/TASLAK.md, docs/KARARLAR.md,

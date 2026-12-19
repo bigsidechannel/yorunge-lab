@@ -56,23 +56,12 @@ Karar verildi. Sol sütun çalışan prototipi, sağ sütun hedef mimariyi göst
 | Eğitim hedefi | Matematik deneyine ve arayüze erken odaklanılabilir. | Vulkan programlamayı öğrenmek için daha çok alan açılır. |
 | Performans | Tam ekran doku aktarımının maliyeti ölçülebilir. | Cairo aynı kalırsa aynı aktarım maliyeti sürebilir. Hızlanma garanti değildir. |
 
-## mathot için hedef dizin yapısı
+## İki ayrı depo
 
-Bu şema uygulamaya geçildiğinde izleyeceğimiz yönü gösterir. Çalışan
-prototip şimdilik `src/` altında. Dizinler ihtiyaç çıktıkça açılacak.
-
-| Hedef dizin | İçerik |
-|---|---|
-| `engine/core/` | Motorun başlatılması, kapatılması ve ortak hata yönetimi |
-| `engine/platform/` | SDL3 penceresi ve işletim sistemi olayları |
-| `engine/input/` | Aygıt olaylarından üretilen girdi durumu |
-| `engine/renderer/` | Vulkan kaynakları ve ilk aşamada 2D çizim |
-| `engine/math/` | Oyunlar arasında paylaşılabilen matematik işlemleri |
-| `engine/audio/` | Ses oynatma |
-| `engine/resources/` | Varlık yükleme ve kaynak ömrü |
-| `games/yorunge-lab/` | Atış modeli, görevler, deney verileri ve oyunun arayüzü |
-| `examples/` | Oyundan bağımsız motor örnekleri |
-| `tests/`, `tools/`, `docs/` | Testler, geliştirme araçları ve belgeler |
+[Karar 010](KARARLAR.md#010) uyarınca motorun dizinleri ve örnekleri
+[mathot taslağında](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md)
+tutulur. Burada oyun kuralları, deneyler ve arayüz kalır. Prototip henüz
+mathot gerektirmez. Statik kütüphaneyi edinme ve sürüm seçme yöntemi açık.
 
 ## M4 için öneri · Motor ve oyun sınırı
 
