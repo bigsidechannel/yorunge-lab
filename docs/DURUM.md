@@ -27,9 +27,14 @@ kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk ça
 [Motorun kalite planı](https://github.com/bigsidechannel/mathot/blob/main/docs/KALITE.md)
 onaylandı. Bu plan henüz uygulanmamış motor kontrollerini de içeriyor.
 
-**Sıradaki adım** — Motorun dizinlerini, modül bağımlılıklarını ve
-geliştirme yol haritasını kesinleştir. Oyun tarafında öğrenme hedefleri, kurallar ve görsel
-tarz hâlâ açık.
+[Motor mimarisi](https://github.com/bigsidechannel/mathot/blob/main/docs/MIMARI.md)
+ve [geliştirme sırası](https://github.com/bigsidechannel/mathot/blob/main/docs/YOL_HARITASI.md)
+belgelendi. Motorun ilk uygulama işi [mathot #1](https://github.com/bigsidechannel/mathot/issues/1)
+olacak. Motor kodunu kendi deposunda ve kullanıcı uygulama aşamasını
+başlattıktan sonra geliştir.
+
+**Sıradaki adım** — Oyun tasarımında [öğrenme hedeflerini ve kuralları](TASLAK.md)
+netleştir. Mevcut prototip motoru henüz kullanmıyor.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve
 [ihtiyaç kaydını](IHTIYACLAR.md) incele.
