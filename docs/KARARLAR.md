@@ -63,3 +63,20 @@ M3 hedefi, Yörünge Lab dışında başka oyunlara da hizmet edebilecek küçü
 bir motor geliştirmek. Tek bir teslim tarihine göre kapsamı sıkıştırmadan
 küçük, doğrulanabilir adımlarla ilerleyeceğiz. Motorun modül sınırları,
 boyut desteği ve uygulamaya başlama zamanı için karar bekleniyor.
+
+<a id="008"></a>
+## 008 · mathot ve ilk sürümün kapsamı
+
+Motorun adı **mathot**, ilk oyunun adı **Yörünge Lab**. Önce 2D çizimi
+geliştireceğiz. Pencere, girdi ve kaynak yönetimini 2D çizimden ayrı
+tutacağız. Böylece ileride 3D çizim eklemek için bu sistemleri yeniden
+yazmak gerekmeyecek. İlk sürümde 3D desteği planlanmıyor.
+
+<a id="009"></a>
+## 009 · Bağımlılık politikası
+
+Temel motor sistemlerini C23 ile kendimiz yazacağız. SDL3 ve Vulkan
+üzerindeki altyapı bize ait olacak. Görüntü çözme, yazı tipi işleme ve
+ses dosyası okuma gibi yardımcı işler için kütüphane kullanılabilir.
+Seçim sırasında lisansı, Linux ve Windows desteğini ve derleme maliyetini
+değerlendireceğiz. Bu karar belirli bir ek kütüphaneyi zorunlu kılmıyor.

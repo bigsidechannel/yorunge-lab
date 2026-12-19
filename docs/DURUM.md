@@ -9,13 +9,14 @@ taşınmıyor. Oynanabilir sürümün ilk commit'i `e8890e4`.
 **Aşama** — Mimari ve oyun kurallarını kullanıcı belirliyor. Oyun
 geliştirme duraklatıldı. Açık GitHub önerileri uygulama talimatı değildir.
 
-**Hedef mimari** — [Doğrudan Vulkan, SDL3 ve GLSL](KARARLAR.md#006)
-ile [küçük bir oyun motoru](KARARLAR.md#007). Prototip hâlâ SDL_Renderer
-ve Cairo kullanıyor.
+**Hedef mimari** — [mathot](KARARLAR.md#008) önce 2D olacak ve ileride
+3D’ye genişleyebilecek. [Doğrudan Vulkan, SDL3 ve GLSL](KARARLAR.md#006)
+kullanılacak. [Temel sistemleri kendimiz yazacağız](KARARLAR.md#009).
+Mevcut prototip hâlâ SDL_Renderer ve Cairo kullanıyor.
 
-**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) V1 için ilk
-görsel kapsamı ve M4 için motor ile oyun arasındaki sınırı netleştir.
-Sonra öğrenme hedefleri ve oyun kurallarına geç.
+**Sıradaki adım** — [M4 taslağı](TASLAK.md) üzerinden mathot ile oyunun
+hangi verileri paylaşacağını netleştir. Sonra öğrenme hedefleri ve oyun
+kurallarına geç. V1 için görsel tarz hâlâ açık.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve
 [ihtiyaç kaydını](IHTIYACLAR.md) incele.
