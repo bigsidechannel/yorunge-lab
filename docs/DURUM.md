@@ -22,8 +22,10 @@ kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk ça
 
 [Çizim ve kamera kararları](KARARLAR.md#013) tasarım aşamasındadır.
 
-**Sıradaki adım** — Motor için ses, dosya sistemi ve varlık yönetimi
-kararlarını netleştir. Oyun tarafında öğrenme hedefleri, kurallar ve görsel
+[Varlık ihtiyaçları](IHTIYACLAR.md) motorun ses ve dosya kararlarına bağlıdır.
+
+**Sıradaki adım** — Motor için test, hata ayıklama ve performans ölçümünü
+netleştir. Oyun tarafında öğrenme hedefleri, kurallar ve görsel
 tarz hâlâ açık.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve

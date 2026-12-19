@@ -3,6 +3,17 @@
 Şu anda tasarım görüşmesini engelleyen bir eksik yok. Görsel yön henüz
 seçilmediği için belirli bir varlık paketi gerekmiyor.
 
+## Motorla uyum
+
+İçerik talep ederken [mathot varlık tasarımındaki](https://github.com/bigsidechannel/mathot/blob/main/docs/VARLIKLAR.md)
+biçimleri esas al. İlk aşamada efektlerde WAV, müzikte FLAC veya MP3,
+sprite ve arayüzde PNG, arka planlarda JPEG hedefleniyor. KTX2 ileride
+değerlendirilecek. Prototipte bu yükleyiciler henüz yok.
+
+Her varlık için oyun içi mantıksal yolu, kaynağı ve lisansı belirt.
+Geliştirme klasörü ile dağıtım paketi aynı mantıksal yolu kullanacak.
+Oyun içeriği bu depoya, genel yükleme ve paketleme araçları motor deposuna aittir.
+
 ## Bir ihtiyaç ortaya çıktığında
 
 Önce depodaki kaynakları ve kullanılabilir araçları kontrol et. Erişim yoksa
