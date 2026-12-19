@@ -83,3 +83,10 @@ Gönderimden sonra `bash scripts/senkron-kontrol.sh` ile yerel ve uzak dalı
 karşılaştır. İlgili commit'in GitHub Actions sonucunu ayrıca kontrol et.
 Erişim yoksa veya dallar ayrıştıysa tamamlandı deme. Güvenli yerel çalışmayı
 koru, bekleyen commit'i veya dosyaları ve engeli kullanıcıya bildir.
+
+## Dokümantasyon ve sürüm sorumluluğu
+
+Oturumda [belge rehberine](docs/README.md) ve [sürüm geçmişine](CHANGELOG.md)
+bak. Davranış değişikliğini belge ve testle aynı adımda kaydet. Sürüm
+numarasını [sürüm politikasına](docs/SURUMLER.md) göre sen seç ve kullanıcıya
+gerekçesini bildir. Git eşitlemesi ile sürüm etiketini ayrı yönet.

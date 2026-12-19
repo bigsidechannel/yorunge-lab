@@ -1,5 +1,7 @@
 # Yörünge Lab
 
+[Belge rehberi](docs/README.md) · [Sürüm geçmişi](CHANGELOG.md) · [Sürüm politikası](docs/SURUMLER.md)
+
 Yörünge Lab, geliştirmeyi planladığımız **mathot** motorunun ilk oyunu.
 [Ayrı motor deposundaki taslak](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md) önce 2D çizimi, ileride 3D’ye genişlemeyi
 öngörüyor. Aşağıdaki çalıştırma adımları mevcut prototip içindir.

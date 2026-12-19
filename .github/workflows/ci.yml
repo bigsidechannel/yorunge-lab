@@ -1,5 +1,8 @@
 name: Build and test
-on: [push, pull_request]
+on:
+  push:
+    branches: ["**"]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -7,10 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - run: dnf install -y git gcc cmake ninja-build SDL3-devel vulkan-loader-devel mesa-vulkan-drivers cairo-devel pkgconf-pkg-config dejavu-sans-fonts
+      - run: dnf install -y git python3 gcc cmake ninja-build SDL3-devel vulkan-loader-devel mesa-vulkan-drivers cairo-devel pkgconf-pkg-config dejavu-sans-fonts
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: python3 scripts/belge-kontrol.py
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure
