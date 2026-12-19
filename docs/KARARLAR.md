@@ -121,3 +121,16 @@ için TOML seçimi, görev ve deney verilerinin dosya biçimini belirlemiyor.
 
 Mevcut prototip tuşları doğrudan işler ve değişken süreyle ilerler. Bu
 tasarım kararı mevcut oyun davranışını veya sürümünü değiştirmedi.
+
+<a id="013"></a>
+## 013 · Çizim verilerinin ömrü ve kamera
+
+[mathot grafik tasarımına](https://github.com/bigsidechannel/mathot/blob/main/docs/GRAFIK.md)
+göre oyun, parabolün geçici noktalarını başarılı kuyruk çağrısından sonra
+yeniden kullanabilir. Motor noktaları kopyalar ve çizimde kullanılan doku
+kaynaklarını son kullanıma kadar korur.
+
+Ortografik kamera taşınabilir, döndürülebilir ve yakınlaştırılabilir.
+Örnek kontrol olarak aynı atışı farklı kamera konumlarında karşılaştır.
+Hedef uzaklığı, yatay hata ve ekrana sabitlenen deney paneli değişmemeli.
+Oyun arayüzü mathot ile çizilecek. Mevcut prototip hâlâ Cairo kullanıyor.

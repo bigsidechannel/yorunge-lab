@@ -29,7 +29,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 ## Üçüncü tur · Mimari sınırlar
 
 - **M3** [Başka oyunlarda da kullanılabilecek küçük bir motor hedeflendi](KARARLAR.md#007).
-- **M4** [Çalışma zamanı kararları](KARARLAR.md#012) alındı. Oyun hangi çizim verilerini motora iletecek ve bu veriler ne kadar süre geçerli olacak?
+- **M4** [Çalışma zamanı kararları](KARARLAR.md#012) alındı. [Çizim verisinin ömrü ve kamera](KARARLAR.md#013) belirlendi.
 - **M5** [Yardımcı kütüphane politikası seçildi](KARARLAR.md#009). Çevrimdışı derleme veya tek klasörle taşınabilir dağıtım gerekiyor mu?
 - **M6** Görevler kod içinde mi, düzenlenebilir dosyalarda mı olsun? Sürüm değiştiğinde eski kayıtlar korunacak mı?
 - **M7** C kodunda isimlendirme, bellek sahipliği, hata dönüşleri ve günlükleme için hangi kuralları istiyorsun?
@@ -65,7 +65,7 @@ mathot gerektirmez. Entegrasyonda [Git alt modülüyle belirli bir motor sürüm
 
 ## M4 için öneri · Motor ve oyun sınırı
 
-Bu bölüm görüşme taslağıdır. Aşağıdaki ayrım henüz onaylanmadı.
+Çizim verisinin ömrü 013 numaralı kararda tanımlandı. Aşağıdaki modül dağılımı bir öneridir.
 
 | Bölüm | Sorumluluk | Örnek |
 |---|---|---|

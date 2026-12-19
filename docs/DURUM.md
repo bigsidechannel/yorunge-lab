@@ -20,9 +20,11 @@ kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk ça
 
 [Girdi, zaman, sahne ve ayar kararları](KARARLAR.md#012) hedef mimariye aittir.
 
-**Sıradaki adım** — [M4 taslağı](TASLAK.md) üzerinden mathot ile oyunun
-hangi verileri paylaşacağını netleştir. Sonra öğrenme hedefleri ve oyun
-kurallarına geç. V1 için görsel tarz hâlâ açık.
+[Çizim ve kamera kararları](KARARLAR.md#013) tasarım aşamasındadır.
+
+**Sıradaki adım** — Motor için ses, dosya sistemi ve varlık yönetimi
+kararlarını netleştir. Oyun tarafında öğrenme hedefleri, kurallar ve görsel
+tarz hâlâ açık.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve
 [ihtiyaç kaydını](IHTIYACLAR.md) incele.
