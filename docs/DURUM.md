@@ -4,10 +4,12 @@
 engel çarpışması ve son 12 atışın grafiği var. Kayıtlar görevler arasında
 taşınmıyor. Oynanabilir sürümün ilk commit'i `e8890e4`.
 
+**Hedef platformlar** — Linux ve Windows. Linux test edildi. Windows derlemesi ve pencere testi henüz doğrulanmadı.
+
 **Aşama** — Mimari ve oyun kurallarını kullanıcı belirliyor. Oyun
 geliştirme duraklatıldı. Açık GitHub önerileri uygulama talimatı değildir.
 
-**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) M1, M2 ve G1
+**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) M2 ve G1
 yanıtlarını netleştir. Sonra öğrenme hedefleri ve oyun kurallarına geç.
 Yeni oturumda cevaplanmış soruları tekrarlama.
 

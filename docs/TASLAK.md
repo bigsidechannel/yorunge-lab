@@ -13,8 +13,8 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 
 ## İlk tur · Hedef ve çalışma biçimi
 
-- **M1** Sunum hangi işletim sisteminde yapılacak? Okul bilgisayarında Vulkan, sürücü kurulumu ve internet erişimi var mı?
-- **M2** SDL3 pencereyi ve girdiyi yönetecek. Çizimde SDL3’ün Vulkan arka ucu yeterli mi, yoksa Vulkan aygıtını, komutlarını ve shader'ları doğrudan C kodundan mı yönetmek istiyorsun?
+- **M1** [Linux ve Windows seçildi](KARARLAR.md#004). Okul bilgisayarında Vulkan, sürücü kurulumu ve internet erişimi var mı?
+- **M2** Karşılaştırma aşağıda, seçim açık. SDL3 pencereyi ve girdiyi yönetecek. Çizimde SDL3’ün Vulkan arka ucu yeterli mi, yoksa Vulkan aygıtını, komutlarını ve shader'ları doğrudan C kodundan mı yönetmek istiyorsun?
 - **G1** Test edilen küçük değişiklikler doğrudan main'e mi gönderilsin, yoksa iş başına ayrı dal açılıp birleştirmeyi sen mi yapacaksın?
 
 ## İkinci tur · Öğrenme ve oyun kuralları
@@ -43,3 +43,20 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 - **V4** Hangi varlıkları kendin sağlamak istiyorsun? Üretim, lisans, kaynak gösterimi ve dosya boyutu için sınırların neler?
 - **G2** Bir adımı tamamlanmış saymak için hangi testler, ekran görüntüleri ve kullanıcı incelemeleri gerekli?
 - **G3** İlk uygulama adımı hangi tek çıktıyı üretmeli? Tasarım aşamasından uygulamaya ne zaman geçelim?
+
+## M2 karşılaştırması
+
+İki seçenekte de C23 ve SDL3 pencere yönetimi korunabilir. Henüz seçim yapılmadı.
+
+| Konu | SDL3 Vulkan arka ucu | Doğrudan Vulkan |
+|---|---|---|
+| Bugünkü kod | Cairo sahneyi CPU'da çizer. SDL dokuyu Vulkan üzerinden sunar. | SDL pencere ve girdi sağlar. Uygulama Vulkan kaynaklarının ömrünü yönetir. |
+| Kontrol | Hazır 2B çizim ve doku işlemleri | Shader, çizim hattı, bellek ve eşzamanlama uygulamaya aittir. |
+| Linux ve Windows | Mevcut yapıyı iki ortamda paketleyip sınamak gerekir. | Ek olarak yüzey, sunum zinciri, yeniden boyutlandırma ve aygıt seçimi iki sistemde sınanır. |
+| Eğitim hedefi | Matematik deneyine ve arayüze erken odaklanılabilir. | Vulkan programlamayı öğrenmek için daha çok alan açılır. |
+| Performans | Tam ekran doku aktarımının maliyeti ölçülebilir. | Cairo aynı kalırsa aynı aktarım maliyeti sürebilir. Hızlanma garanti değildir. |
+
+Öneri olarak matematik sunumu öncelikliyse önce mevcut yolu koruyabiliriz.
+Vulkan öğrenmek de başlı başına hedefse ilk bağımsız deneme, SDL penceresinde
+doğrudan Vulkan ile tek renk sunmak ve yeniden boyutlandırmayı sınamak olabilir.
+Her iki yol da kullanıcı kararını bekliyor.

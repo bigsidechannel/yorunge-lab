@@ -27,3 +27,11 @@ Bu ayrım, görsel değişikliklerin deney sonuçlarını etkilemesini önler.
 
 Yeni bir karar alınırsa sıradaki numarayla gerekçeyi ve etkisini ekle.
 Eski karar değiştiğinde onu değiştiren kararın numarasını belirt.
+
+<a id="004"></a>
+## 004 · Linux ve Windows
+
+Kullanıcı M1 için her iki sistemi seçti. Mimari ve bağımlılıklar iki
+platformda da çalışacak şekilde değerlendirilecek. Mevcut Linux testleri
+Windows uyumluluğunu kanıtlamaz. Windows derleme ve grafik testi ayrıca
+yapılacak. Okul bilgisayarının sürücü ve kurulum koşulları henüz bilinmiyor.
