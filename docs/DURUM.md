@@ -50,9 +50,11 @@ süre prototipte 11,889 ms, mathot ile 6,953 ms oldu. Atışlar eşleşti.
 
 ## Sıradaki iş
 
-#8 kapanışını GitHub üzerinden doğrula. Sonraki adım ayrı motor deposunda
-[mathot #19](https://github.com/bigsidechannel/mathot/issues/19) için
-uyumluluk değerlendirmesi, eksiklerin ayrılması ve sürüm kararıdır.
+Oyun #5–#8 kapalı. [Motor #19 değerlendirmesi](https://github.com/bigsidechannel/mathot/blob/af2be0d/docs/YOL_HARITASI.md#uyum)
+ile v0.5.0 sabit kaldı. Oyun sürümü 0.1.0. Alt modül güncellemesi yok.
+Sıradaki onaylı çalışma motor deposundaki [#20](https://github.com/bigsidechannel/mathot/issues/20)
+için önceki kilometre taşının kapanışını doğrulayıp 2D çizgi örneğini
+piksel denetimiyle sınamak. Oyun #1–#4 ayrı önerilerdir.
 Önce AGENTS.md ve `bash scripts/durum.sh` ile güncel durumu doğrula.
 [Motor devri](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
 ayrı depoda tutulur. İş numaralarını depo adıyla kullan.
