@@ -35,19 +35,27 @@ geçici bir seçimle kesinleştirme.
 Sadece ilgili alanları doldur. Bilinmeyen bir ayrıntıyı zorunlu şart gibi
 yazma. Teslimden sonra gerçek dosya yolu, lisans ve kontrol sonucunu kaydet.
 
-## Windows pencere testi · bekliyor
+## Windows pencere testi · doğrulandı
 
 [Oyun #7](https://github.com/bigsidechannel/yorunge-lab/issues/7)
-için yerel Windows masaüstü bu Linux ortamında bulunmuyor. Oyun CI'ı
-özel motor deposunu derlemiyor. Wine sonucu Windows kanıtı sayılmaz.
+için 20 Aralık 2026 tarihinde Windows 10 x64 10.0.19044.7846 sanal
+masaüstünde iki tur tamamlandı. Linux üzerinde LLVM-MinGW 20261215
+(Clang 23.1.8) ile Windows UCRT64 Release hedefi derlendi. Çalıştırma
+Windows üzerinde yapıldı. Oyun CI'ı yalnız bağımsız prototipi ve alt
+modül referansını denetler.
 
-- Hedef ortam lisanslı Windows 11 x64, %100 ölçek, Vulkan 1.3 destekli
-  sürücü ve iki özel depoya okuma erişimi olan bir masaüstü.
-- Örnek araç zinciri MSYS2 UCRT64, GCC C23 ve C++17, Ninja, CMake 3.25+,
-  pkg-config, Cairo (LGPL/MPL), SDL3 3.4.22 (zlib), Vulkan SDK ve glslc
-  (bileşenlerin kendi lisansları), VMA 3.5.0 (MIT). DejaVu Sans önerilir.
-  Araçlar yerelde kalır. Lisans anahtarı veya ikili paket paylaşılmaz.
-- Oyun kökünde [motorlu derlemeyi ve pencere testini](../README.md#motorlu-pencere-testi)
-  çalıştır. Alt modül `external/mathot`, çıktı `build-engine/matematik.exe`.
-  İşe commit, Windows sürümü, GPU ve sürücü, CTest sonucu, üç kare ve
-  boyut değişimi, küçültme, geri dönüş gözlemlerini ekle.
+- [Derleme](../README.md#motorlu-pencere-testi) için alt modül
+  `external/mathot` v0.5.0, SDL3 3.4.22 (zlib), Cairo 1.18.6 (LGPL/MPL),
+  Vulkan başlıkları ve yükleyicisi 1.4.370, glslc ve VMA 3.5.0 (MIT) kullanıldı.
+  CMake yapılandırmasında iki YORUNGE seçeneği de açık olmalı.
+- Test dizininde dört exe ve çalışma zamanı DLL'leri bulunmalı.
+  Yazılım sürücüsü için MSYS2 UCRT64 Mesa 26.3.2 paketinden
+  `vulkan_lvp.dll` ve bağımlılıklarını kullan. `VK_DRIVER_FILES` değerini
+  bu DLL'ye işaret eden ICD JSON dosyasının tam yoluna ayarla.
+  `VK_LOADER_DEBUG=driver` ile seçimi kaydet. İkili dosyalar yerelde kalır.
+- [Windows betiği](../scripts/windows-test.cmd) oyun mantığı, kontroller,
+  motor sürümü, GPU görüntüsü ve üç karelik çalıştırmayı sırayla sınar.
+  İki turda da `mathot 0.5.0` ve `PASS` görüldü. İkinci turda Vulkan
+  yükleyicisi hem pencere testi hem oyun için llvmpipe (LLVM 23.1.7,
+  256 bit) bildirdi. 1200 × 760 görüntü karşılaştırması, 1000 × 380 ve
+  600 × 700 boyutları, küçültme ve dönüş geçti. Fiziksel GPU sınanmadı.

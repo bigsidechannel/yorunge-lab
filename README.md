@@ -87,6 +87,18 @@ ctest --test-dir build-engine --output-on-failure
 Dört test geçmeli. [Pencere testi](src/display/README.md) gerçek GPU
 çıktısını okur. Motorlu `--smoke` nişan, uçuş ve sonuç karelerini sunar.
 
+Windows x64 üzerinde CTest kurulu değilse aynı test programlarını
+[Windows betiğiyle](scripts/windows-test.cmd) çalıştırabilirsin.
+`cmd.exe` içinde motorlu Release çıktı dizinini ver.
+
+```bat
+scripts\windows-test.cmd build-engine
+```
+
+Sürüm satırında `mathot 0.5.0` ve sonda `PASS` beklenir. Betik ilk
+başarısız komutta durur. [Sınanan ortam](docs/IHTIYACLAR.md) yazılımsal
+Vulkan kullanır.
+
 ## Kod yapısı
 
 - `src/game.c` hedefleri ve hareket kurallarını yönetir. SDL ve Vulkan bağımlılığı yoktur.

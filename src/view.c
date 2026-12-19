@@ -68,7 +68,7 @@ static void plot(cairo_t *c, const Game *g, const Mission *m) {
   box(c, tx, 438, 2, 42, mint);
   box(c, tx, 438, 21, 12, mint);
   label(c, tx - 24, 428, 14, mint, "%.0f m", m->target);
-  if (m->wall) {
+  if (m->wall != 0.0) {
     double x = X(m->wall), y = Y(m->height);
     box(c, x - 3, y, 6, 484 - y, amber);
     label(c, x - 65, y + 19, 14, amber, "%.1f m", m->height);

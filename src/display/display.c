@@ -49,7 +49,8 @@ MtResult display_update(Display *d, const Game *game) {
 }
 
 MtResult display_present(Display *d, bool *retry, MtImage *capture) {
-  float scale = fminf((float)d->width / WIDTH, (float)d->height / HEIGHT);
+  float scale =
+      fminf((float)d->width / (float)WIDTH, (float)d->height / (float)HEIGHT);
   MtSprite scene = {
       .texture = d->texture, .size = {WIDTH, HEIGHT}, .tint = {1, 1, 1, 1}};
   MtRenderer *r = d->renderer;

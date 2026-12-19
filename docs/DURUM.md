@@ -10,7 +10,7 @@ son 12 atışın grafiği korunur. [Açık tasarım soruları](TASLAK.md) duruyo
 [Oyun #5](https://github.com/bigsidechannel/yorunge-lab/issues/5)
 mathot v0.5.0 alt modülünü sabitler. [Derleme](../README.md) için
 motor seçeneğini aç. İlk bağlantıda oyun SDL3, Cairo ve SDL_Renderer Vulkan
-arka ucunu kullandı. Windows oyun testi yapılmadı.
+arka ucunu kullandı. Bu aşamada Windows testi yapılmadı.
 
 Fedora 45 Debug prototip 1/1, motorlu derleme 2/2 geçti. Her iki hedef
 offscreen llvmpipe ve X11 NVIDIA RTX 5070 Laptop ile üçer kare sundu.
@@ -32,10 +32,15 @@ için [mathot sunumu](../src/display/README.md) eklendi. Fedora 45 X11
 İki sürücüde üç kare, boyut değişimi, küçültme ve dönüş doğrulandı.
 NVIDIA açılış görüntüsünde prototiple farklı piksel sayısı sıfır.
 
+[Windows 10 x64 doğrulamasında](IHTIYACLAR.md) Release ile dört
+kontrol ve üç kare iki kez geçti. Sanal makinede yazılımsal Vulkan
+sürücüsü llvmpipe kullanıldı. Windows fiziksel GPU performansı ölçülmedi.
+
 ## Sıradaki iş
 
-#7 için [Windows doğrulaması](IHTIYACLAR.md) bekliyor. Sonucu Linux
-kanıtından ayrı kaydet. Ardından #8 önkoşullarını kontrol et.
+[Oyun #8](https://github.com/bigsidechannel/yorunge-lab/issues/8)
+için #7 kapanışını ve yorumları doğrula. Sessiz oynanışı koruyarak
+aygıtsız ses testini ve karşılaştırmalı ölçümü ele al.
 Önce AGENTS.md ve `bash scripts/durum.sh` ile güncel durumu doğrula.
 [Motor devri](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
 ayrı depoda tutulur. İş numaralarını depo adıyla kullan.
