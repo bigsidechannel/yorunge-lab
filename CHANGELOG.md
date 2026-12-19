@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- #5 İlk motor bağlantısı. Önceden bağımlılık yoktu. mathot v0.5.0
+  (`0db8e70822369ec4ce4f0ad6610b79671d06ec6f`) isteğe bağlıdır.
+  Fedora 45, llvmpipe ve NVIDIA RTX 5070 Laptop ile doğrulandı.
+  Windows oyunu sınanmadı. İç bağlantı değişikliği nedeniyle oyun 0.1.0 kalır.
+
 ## 0.1.0 — 2026-12-19
 
 İlk etiketlenen oynanabilir prototip. CMake'deki mevcut sürüm korunuyor.

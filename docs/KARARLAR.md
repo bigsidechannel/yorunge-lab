@@ -134,3 +134,14 @@ Ortografik kamera taşınabilir, döndürülebilir ve yakınlaştırılabilir.
 Örnek kontrol olarak aynı atışı farklı kamera konumlarında karşılaştır.
 Hedef uzaklığı, yatay hata ve ekrana sabitlenen deney paneli değişmemeli.
 Oyun arayüzü mathot ile çizilecek. Mevcut prototip hâlâ Cairo kullanıyor.
+
+<a id="014"></a>
+## 014 · Aşamalı motor geçişi
+
+Kullanıcı 0.6.0 motor yol haritasını onayladı. 011 kapsamındaki ilk
+sabit referans mathot v0.5.0, `0db8e70822369ec4ce4f0ad6610b79671d06ec6f`.
+Oyun ve motor ayrı özel depolardır. Karşılaştırma için mevcut prototip
+korunur. `YORUNGE_MATHOT=ON` ile uygulama statik hedefe bağlanır.
+Sürüm kontrolü pencereden önce yapılabilir. Kurallar ve testleri
+motordan bağımsız kalır. Sırayla girdi ve zaman, pencere ve çizim,
+ses ve performans denenecek. Öğrenme ve oyun kuralları değişmedi.

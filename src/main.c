@@ -1,4 +1,8 @@
 #include "view.h"
+#ifdef YORUNGE_MATHOT
+#include <mathot/mathot.h>
+#include <stdio.h>
+#endif
 #include <vulkan/vulkan.h>
 
 static void key(Game *g, SDL_Keycode code, bool repeat) {
@@ -78,6 +82,13 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer,
 }
 
 int main(int argc, char **argv) {
+#ifdef YORUNGE_MATHOT
+  if (argc == 2 && SDL_strcmp(argv[1], "--engine-version") == 0) {
+    printf("mathot %s\n", mt_version());
+    return 0;
+  }
+  SDL_Log("mathot %s", mt_version());
+#endif
   if (!SDL_Init(SDL_INIT_VIDEO)) {
     SDL_Log("%s", SDL_GetError());
     return 1;

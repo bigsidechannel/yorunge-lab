@@ -6,6 +6,9 @@
 | [Oyun mantığı](game.h) | Çağıranın sahip olduğu Game içinde SI birimleriyle çalışır. Açı girdisi derecedir. SDL veya GPU gerektirmez. | [Mantık testleri](../tests/game_test.c) |
 | [Görünüm](view.h) | Uygulamadan ödünç alınan çizici ve dokuya oyunun anlık durumunu çizer. Başarısızlığı çağırana iletir. | [Grafik testi](../README.md#grafik-testi) |
 
+Motorlu hedef yalnız uygulama katmanında genel mathot başlığına bağlanır.
+`--engine-version` sorgusu SDL başlatmadan sürümü okur.
+
 Örnek akışta uygulama önce `game_start` ile durumu alır. Oyuncu boşluğa
 bastığında `launch`, uçuş boyunca her karede `advance` çağrılır. Ardından
 `view_draw` görüntüyü hazırlar ve uygulama kareyi sunar.

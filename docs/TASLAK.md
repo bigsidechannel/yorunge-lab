@@ -1,6 +1,6 @@
 # Yörünge Lab · Karar soruları
 
-**Aşama** — Tasarım görüşmesi. Oyun geliştirmeye başlama kararı bekleniyor.
+**Aşama** — Motor entegrasyonu [onaylandı](KARARLAR.md#014). Oyun tasarımı soruları açık.
 Yürürlükteki çalışma kuralları [AGENTS.md](../AGENTS.md) içinde.
 Mevcut prototipin davranışı [KARARLAR.md](KARARLAR.md) içinde anlatılır.
 
@@ -42,7 +42,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 - **V3** Ses efektleri, müzik ve anlatım olacak mı? Sesler kapalıyken geri bildirim nasıl verilsin?
 - **V4** Hangi varlıkları kendin sağlamak istiyorsun? Üretim, lisans, kaynak gösterimi ve dosya boyutu için sınırların neler?
 - **G2** [Motorun kalite planı](https://github.com/bigsidechannel/mathot/blob/main/docs/KALITE.md) belirlendi. Oyuna özgü hangi görevler, ekran görüntüleri ve kullanıcı incelemeleri gerekli?
-- **G3** İlk uygulama adımı hangi tek çıktıyı üretmeli? Tasarım aşamasından uygulamaya ne zaman geçelim?
+- **G3** [İlk çıktı motor bağlantısı ve sürüm sınaması](KARARLAR.md#014).
 
 ## M2 karşılaştırması
 
@@ -61,7 +61,7 @@ Karar verildi. Sol sütun çalışan prototipi, sağ sütun hedef mimariyi göst
 [Karar 010](KARARLAR.md#010) uyarınca motorun dizinleri ve örnekleri
 [mathot taslağında](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md)
 tutulur. Burada oyun kuralları, deneyler ve arayüz kalır. Prototip henüz
-mathot gerektirmez. Entegrasyonda [Git alt modülüyle belirli bir motor sürümü](KARARLAR.md#011) kullanılacak.
+mathot gerektirmez. Motorlu derleme [sabit alt modülü](KARARLAR.md#014) kullanır.
 
 ## M4 için öneri · Motor ve oyun sınırı
 
@@ -78,7 +78,7 @@ mathot gerektirmez. Entegrasyonda [Git alt modülüyle belirli bir motor sürüm
 atış veya deney kayıtlarına ihtiyaç duymamalı. Oyun mantığı testleri de
 pencere açmadan ve fiziksel GPU gerektirmeden çalışabilmeli.
 
-**İlk küçük deneme önerisi** — Uygulamaya geçiş onaylandığında mevcut
+**Önceki öneri · motor deposunda tamamlandı** — Uygulamaya geçiş onaylandığında mevcut
 oyunu koruyarak ayrı bir örnekte SDL3 penceresine doğrudan Vulkan ile tek
 renk sun. Pencere boyutunu değiştir, küçültüp geri aç ve kapat. Doğrulama
 katmanı hatalarını ve kullanılan aygıtı kaydet. Linux ve Windows sonuçlarını

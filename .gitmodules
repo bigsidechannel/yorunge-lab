@@ -1,0 +1,3 @@
+[submodule "external/mathot"]
+	path = external/mathot
+	url = https://github.com/bigsidechannel/mathot.git

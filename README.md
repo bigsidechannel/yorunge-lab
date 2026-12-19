@@ -47,6 +47,26 @@ ctest --test-dir build --output-on-failure
 ./build/matematik
 ```
 
+## mathot ile derleme
+
+Varsayılan prototip motoru indirmeden çalışır. İki özel depoya erişimi
+olan ortamda [v0.5.0](https://github.com/bigsidechannel/mathot/releases/tag/v0.5.0)
+bağlantısını ayrı derleme dizininde sına.
+
+```sh
+git submodule update --init -- external/mathot
+cmake -S . -B build-engine -G Ninja -DCMAKE_BUILD_TYPE=Debug -DYORUNGE_MATHOT=ON
+cmake --build build-engine
+ctest --test-dir build-engine --output-on-failure
+./build-engine/matematik --engine-version
+./build-engine/matematik --smoke
+```
+
+Beklenen çıktı `mathot 0.5.0`. Sürüm sorgusu pencere açmaz. Her iki
+derlemede sunum ve kontroller aynı kalır. Dal güncellemelerinden sonra
+alt modül komutunu tekrarla. CI, sabit commit'i ve bağımsız prototipi
+denetler. Motorlu derleme iki depoya erişimi olan temiz klonda sınanır.
+
 ## Kod yapısı
 
 - `src/game.c` hedefleri ve hareket kurallarını yönetir. SDL ve Vulkan bağımlılığı yoktur.
