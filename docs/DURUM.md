@@ -16,7 +16,7 @@ Mevcut prototip hâlâ SDL_Renderer ve Cairo kullanıyor.
 
 **Depolar** — [mathot](https://github.com/bigsidechannel/mathot) ayrı
 bir depodur. [Statik kütüphane ve ileride editör](KARARLAR.md#010)
-kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk çalışan motor sürümünü bekliyor. Bugünkü prototip tek başına derlenir.
+kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon henüz yapılmadı. Bugünkü prototip tek başına derlenir.
 
 [Girdi, zaman, sahne ve ayar kararları](KARARLAR.md#012) hedef mimariye aittir.
 
@@ -29,9 +29,11 @@ onaylandı. Bu plan henüz uygulanmamış motor kontrollerini de içeriyor.
 
 [Motor mimarisi](https://github.com/bigsidechannel/mathot/blob/main/docs/MIMARI.md)
 ve [geliştirme sırası](https://github.com/bigsidechannel/mathot/blob/main/docs/YOL_HARITASI.md)
-belgelendi. Motorun ilk uygulama işi [mathot #1](https://github.com/bigsidechannel/mathot/issues/1)
-olacak. Motor kodunu kendi deposunda ve kullanıcı uygulama aşamasını
-başlattıktan sonra geliştir.
+belgelendi. Motor uygulamasına başlandı. [mathot #1](https://github.com/bigsidechannel/mathot/issues/1)
+tamamlandı. [v0.1.0-dev.1](https://github.com/bigsidechannel/mathot/tree/v0.1.0-dev.1)
+yalnızca sürüm bilgisi sunan statik çekirdektir. Motor tarafında sırada
+[hata yönetimi ve günlükleme](https://github.com/bigsidechannel/mathot/issues/2)
+var. Motorun kendi deposundaki güncel durumu kontrol et.
 
 **Sıradaki adım** — Oyun tasarımında [öğrenme hedeflerini ve kuralları](TASLAK.md)
 netleştir. Mevcut prototip motoru henüz kullanmıyor.
