@@ -24,8 +24,11 @@ kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk ça
 
 [Varlık ihtiyaçları](IHTIYACLAR.md) motorun ses ve dosya kararlarına bağlıdır.
 
-**Sıradaki adım** — Motor için test, hata ayıklama ve performans ölçümünü
-netleştir. Oyun tarafında öğrenme hedefleri, kurallar ve görsel
+[Motorun kalite planı](https://github.com/bigsidechannel/mathot/blob/main/docs/KALITE.md)
+onaylandı. Bu plan henüz uygulanmamış motor kontrollerini de içeriyor.
+
+**Sıradaki adım** — Motorun dizinlerini, modül bağımlılıklarını ve
+geliştirme yol haritasını kesinleştir. Oyun tarafında öğrenme hedefleri, kurallar ve görsel
 tarz hâlâ açık.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve

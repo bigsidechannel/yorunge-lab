@@ -41,7 +41,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 - **V2** Klavye, fare ve oyun kumandasından hangileri gerekli? Yazı ölçeği, renk körlüğü ve azaltılmış hareket ayarlarına ihtiyaç var mı?
 - **V3** Ses efektleri, müzik ve anlatım olacak mı? Sesler kapalıyken geri bildirim nasıl verilsin?
 - **V4** Hangi varlıkları kendin sağlamak istiyorsun? Üretim, lisans, kaynak gösterimi ve dosya boyutu için sınırların neler?
-- **G2** Bir adımı tamamlanmış saymak için hangi testler, ekran görüntüleri ve kullanıcı incelemeleri gerekli?
+- **G2** [Motorun kalite planı](https://github.com/bigsidechannel/mathot/blob/main/docs/KALITE.md) belirlendi. Oyuna özgü hangi görevler, ekran görüntüleri ve kullanıcı incelemeleri gerekli?
 - **G3** İlk uygulama adımı hangi tek çıktıyı üretmeli? Tasarım aşamasından uygulamaya ne zaman geçelim?
 
 ## M2 karşılaştırması
