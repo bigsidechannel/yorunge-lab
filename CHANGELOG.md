@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- #8 mathot v0.5.0 ile aygıtsız ses ve sessizlik testi eklendi.
+  Fedora 45 üzerinde sınandı. Yalnızca test kapsamı değiştiği için
+  oyun sürümü 0.1.0 kaldı.
+
 - #7 İsteğe bağlı derlemede pencere ve Vulkan sunumu mathot v0.5.0'a
   geçti. Fedora 45 X11 ve Windows 10
   x64 llvmpipe ile doğrulandı. Windows test betiği eklendi. İç geçiş

@@ -36,11 +36,20 @@ NVIDIA açılış görüntüsünde prototiple farklı piksel sayısı sıfır.
 kontrol ve üç kare iki kez geçti. Sanal makinede yazılımsal Vulkan
 sürücüsü llvmpipe kullanıldı. Windows fiziksel GPU performansı ölçülmedi.
 
+## Ses ve performans
+
+#7 kapandı. [Oyun #8](https://github.com/bigsidechannel/yorunge-lab/issues/8)
+kapsamında [aygıtsız ses testi](../README.md#aygıtsız-ses-testi) eklendi.
+Fedora 45 GCC Debug ve Release ile ekran olmadan ses testi geçti.
+X11 llvmpipe ve RTX 5070 Laptop üzerinde iki profilde de 5/5 ve üç
+karelik sunum geçti. Windows ses testi yapılmadı. Oyun sessiz kalır.
+
 ## Sıradaki iş
 
-[Oyun #8](https://github.com/bigsidechannel/yorunge-lab/issues/8)
-için #7 kapanışını ve yorumları doğrula. Sessiz oynanışı koruyarak
-aygıtsız ses testini ve karşılaştırmalı ölçümü ele al.
+#8 açık. Aynı giriş dizisi, çözünürlük, GPU ve Release profiliyle
+prototip ile motorlu oyunun kare sürelerini ve davranışlarını karşılaştır.
+Beklemede çizilmeyen kareleri ayrı say. Sonucu #8'e işle. Motor #19
+bu karşılaştırmayı bekliyor.
 Önce AGENTS.md ve `bash scripts/durum.sh` ile güncel durumu doğrula.
 [Motor devri](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
 ayrı depoda tutulur. İş numaralarını depo adıyla kullan.

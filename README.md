@@ -99,6 +99,24 @@ Sürüm satırında `mathot 0.5.0` ve sonda `PASS` beklenir. Betik ilk
 başarısız komutta durur. [Sınanan ortam](docs/IHTIYACLAR.md) yazılımsal
 Vulkan kullanır.
 
+## Aygıtsız ses testi
+
+Oyuncuya ses çalınmaz. Motor alt modülü hazırken ayrı bir dizinde
+[test programını](tests/audio_test.c) çalıştır. Bu seçenek mathot'un
+dosya ve ses desteğini açar. Yapılandırma sırasında motor tomlc17,
+stb_image ve miniaudio 0.11.26 kaynaklarını indirip sağlama toplamlarını
+doğrular. Test için ses aygıtı veya açık pencere gerekmez.
+
+```sh
+cmake -S . -B build-audio -G Ninja -DCMAKE_BUILD_TYPE=Release -DYORUNGE_MATHOT=ON -DYORUNGE_AUDIO_TESTS=ON
+cmake --build build-audio
+ctest --test-dir build-audio -R engine.audio --no-tests=error --output-on-failure
+```
+
+`engine.audio` ilk 100 ms boyunca sessizliği, sonraki 100 ms boyunca
+iki kanalda sinyali, durdurmadan sonra kalan 2,8 saniyede sessizliği
+ve tek atış sonucunu doğrular. GPU testi de açıksa toplam beş test vardır.
+
 ## Kod yapısı
 
 - `src/game.c` hedefleri ve hareket kurallarını yönetir. SDL ve Vulkan bağımlılığı yoktur.

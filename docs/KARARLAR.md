@@ -163,3 +163,12 @@ Motorlu hedefte pencere ve Vulkan sunumu mathot v0.5.0'a ait.
 Böylece sunum farkı aynı oyun durumunda piksel düzeyinde sınanır.
 Motorun pencere alıcısı ok tekrarlarını süzdüğü için SDL kuyruğunu
 yalnız uygulama okur. Karar 015'teki tuş davranışı korunur.
+
+<a id="017"></a>
+## 017 · Ses deneyi
+
+Yeni oyun sesi seçilmedi. Normal uygulama ses motoru başlatmaz.
+Yalnızca test hedefi sabit motor alt modülündeki 440 Hz WAV örneğini
+kullanır. Her 10 ms fizik adımına karşılık 48 kHz hızında 480 stereo
+kare belleğe yazılır. Oynatım başlatma, durdurma ve kaynak bırakma
+aynı uçuş içinde sınanır. Deney oyuna varlık veya aygıt zorunluluğu eklemez.
