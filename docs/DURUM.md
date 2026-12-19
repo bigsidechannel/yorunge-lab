@@ -44,12 +44,15 @@ Fedora 45 GCC Debug ve Release ile ekran olmadan ses testi geçti.
 X11 llvmpipe ve RTX 5070 Laptop üzerinde iki profilde de 5/5 ve üç
 karelik sunum geçti. Windows ses testi yapılmadı. Oyun sessiz kalır.
 
+[Performans karşılaştırmasında](PERFORMANS.md) aynı RTX 5070 Laptop
+üzerinde 708 kare ve 492 bekleme adımı ayrı sayıldı. Ölçülen medyan
+süre prototipte 11,889 ms, mathot ile 6,953 ms oldu. Atışlar eşleşti.
+
 ## Sıradaki iş
 
-#8 açık. Aynı giriş dizisi, çözünürlük, GPU ve Release profiliyle
-prototip ile motorlu oyunun kare sürelerini ve davranışlarını karşılaştır.
-Beklemede çizilmeyen kareleri ayrı say. Sonucu #8'e işle. Motor #19
-bu karşılaştırmayı bekliyor.
+#8 kapanışını GitHub üzerinden doğrula. Sonraki adım ayrı motor deposunda
+[mathot #19](https://github.com/bigsidechannel/mathot/issues/19) için
+uyumluluk değerlendirmesi, eksiklerin ayrılması ve sürüm kararıdır.
 Önce AGENTS.md ve `bash scripts/durum.sh` ile güncel durumu doğrula.
 [Motor devri](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
 ayrı depoda tutulur. İş numaralarını depo adıyla kullan.

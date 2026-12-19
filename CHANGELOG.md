@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- #8 İki Vulkan yoluna ortak [performans ölçümü](docs/PERFORMANS.md)
+  eklendi. Yalnız test ve belge değiştiği için oyun 0.1.0 kaldı.
+
 - #8 mathot v0.5.0 ile aygıtsız ses ve sessizlik testi eklendi.
   Fedora 45 üzerinde sınandı. Yalnızca test kapsamı değiştiği için
   oyun sürümü 0.1.0 kaldı.

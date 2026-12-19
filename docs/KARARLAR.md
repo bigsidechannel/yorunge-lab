@@ -172,3 +172,11 @@ Yalnızca test hedefi sabit motor alt modülündeki 440 Hz WAV örneğini
 kullanır. Her 10 ms fizik adımına karşılık 48 kHz hızında 480 stereo
 kare belleğe yazılır. Oynatım başlatma, durdurma ve kaynak bırakma
 aynı uçuş içinde sınanır. Deney oyuna varlık veya aygıt zorunluluğu eklemez.
+
+<a id="018"></a>
+## 018 · Sunum ölçümü
+
+İki çizim yolunu aynı Release derlemesinde ayrı test programlarıyla
+ölçüyoruz. Sunum beklemeleri sürücüye göre farklı çağrılara yansıdığından
+kare toplamına bakıyoruz. Oyuncunun normal döngüsünü değiştirmiyoruz.
+[Senaryo, sınırlar ve sayısal sonuçlar](PERFORMANS.md) birlikte tutulur.

@@ -117,6 +117,11 @@ ctest --test-dir build-audio -R engine.audio --no-tests=error --output-on-failur
 iki kanalda sinyali, durdurmadan sonra kalan 2,8 saniyede sessizliği
 ve tek atış sonucunu doğrular. GPU testi de açıksa toplam beş test vardır.
 
+## Performans
+
+[Ölçüm komutları ve sonuçlar](docs/PERFORMANS.md) aynı atışta
+prototip ile motorlu sunumu karşılaştırır. Ölçüm araçları isteğe bağlıdır.
+
 ## Kod yapısı
 
 - `src/game.c` hedefleri ve hareket kurallarını yönetir. SDL ve Vulkan bağımlılığı yoktur.
