@@ -1,5 +1,7 @@
 # Yörünge Lab
 
+[Proje durumu](docs/DURUM.md) · [Kararlar](docs/KARARLAR.md) · [Açık işler](https://github.com/bigsidechannel/yorunge-lab/issues) · [Yeni fikir](https://github.com/bigsidechannel/yorunge-lab/issues/new?template=fikir.yml) · [Hata bildir](https://github.com/bigsidechannel/yorunge-lab/issues/new?template=hata.yml)
+
 Kapsülü üç görevde yeşil iniş bölgesine indir. Turuncu engelin üstünden geçmen gerekir.
 Sol ve sağ oklar açıyı (20–70°), yukarı ve aşağı oklar hızı (8–13 m/s) değiştirir.
 Boşluk veya Enter ile fırlat. İsabetten sonra aynı tuşla ilerle ya da oklarla
@@ -58,13 +60,25 @@ VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation \
 ./build/matematik --smoke
 ```
 
-## GitHub
+## Yeni bilgisayarda veya sohbette devam etme
 
-İlk yayın için GitHub CLI ile organizasyonda depo oluşturma yetkisi olan
-hesaba giriş yapıp proje kökünde `./scripts/publish.sh` çalıştırın.
-Betik özel `bigsidechannel/yorunge-lab` deposunu oluşturur veya mevcut
-özel depoyu kullanır. Yerel main dalını gönderip uzak dal takibini kurar.
-Sonraki değişikliklerde önce `git pull --ff-only` ile güncelleyin,
-testlerden sonra değişiklikleri kaydedip `git push` ile gönderin.
-GitHub Actions her gönderimde ve birleştirme isteğinde testleri çalıştıracak
-şekilde yapılandırılmıştır.
+Özel depoya erişimi olan bir hesapla ilk kez kurarken
+
+```sh
+git clone https://github.com/bigsidechannel/yorunge-lab.git
+cd yorunge-lab
+bash scripts/durum.sh
+codex
+```
+
+Mevcut bir kopyada doğrudan proje köküne geç. Yerel değişikliklerini kontrol
+et ve temiz bir dalda `git pull --ff-only` ile güncelle. Yeni Codex oturumunda
+“Projeye kaldığımız yerden devam et” veya “#1 üzerinde çalış” diyebilirsin.
+[AGENTS.md](AGENTS.md) oturum kurallarını içerir. Başka bir araç kullanıyorsan
+önce bu dosyayı okumasını iste.
+
+Fikirler ve hatalar GitHub Issues üzerinde tutulur. Yeni kayıt açmadan önce
+kapalı işleri de ara. Çevrimdışı kayıtlar için [bekleyenleri](docs/BEKLEYEN.md)
+kullan. Durum betiği GitHub CLI varsa canlı listeyi de okur. Oturumlar
+arasında aktarım için değişikliklerin commit edilip GitHub'a gönderilmesi
+gerekir. Oyun içi atış geçmişi bu sistemden bağımsızdır.
