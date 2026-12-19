@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
-      - run: dnf install -y git gcc cmake ninja-build SDL3-devel vulkan-loader-devel mesa-vulkan-drivers
+      - run: dnf install -y git gcc cmake ninja-build SDL3-devel vulkan-loader-devel mesa-vulkan-drivers cairo-devel pkgconf-pkg-config dejavu-sans-fonts
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

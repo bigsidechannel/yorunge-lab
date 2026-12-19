@@ -1,30 +1,30 @@
 #include "view.h"
 #include <vulkan/vulkan.h>
 
-static void key(Game *game, SDL_Keycode code) {
+static void key(Game *g, SDL_Keycode code, bool repeat) {
   switch (code) {
-  case SDLK_UP:
-    game_apply(game, UP);
-    break;
-  case SDLK_DOWN:
-    game_apply(game, DOWN);
-    break;
   case SDLK_LEFT:
-    game_apply(game, LEFT);
+    adjust(g, -1, 0);
     break;
   case SDLK_RIGHT:
-    game_apply(game, RIGHT);
+    adjust(g, 1, 0);
     break;
-  case SDLK_R:
-    game_apply(game, RESET);
+  case SDLK_UP:
+    adjust(g, 0, 1);
+    break;
+  case SDLK_DOWN:
+    adjust(g, 0, -1);
     break;
   case SDLK_RETURN:
-    game_apply(game, NEXT);
+  case SDLK_SPACE:
+    if (!repeat)
+      launch(g);
     break;
   }
 }
 
-static bool run(SDL_Window *window, SDL_Renderer *renderer, bool smoke) {
+static bool run(SDL_Window *window, SDL_Renderer *renderer,
+                SDL_Texture *texture, bool smoke) {
   VkPhysicalDevice gpu = SDL_GetPointerProperty(
       SDL_GetRendererProperties(renderer),
       SDL_PROP_RENDERER_VULKAN_PHYSICAL_DEVICE_POINTER, NULL);
@@ -37,7 +37,9 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer, bool smoke) {
   if (!SDL_SetRenderLogicalPresentation(renderer, WIDTH, HEIGHT,
                                         SDL_LOGICAL_PRESENTATION_LETTERBOX))
     return false;
-  Game game = {0};
+  Game game = game_start();
+  Uint64 last = SDL_GetTicksNS();
+  bool dirty = true;
   int frames = 0;
   while (true) {
     SDL_Event event;
@@ -45,14 +47,29 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer, bool smoke) {
       if (event.type == SDL_EVENT_QUIT ||
           (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE))
         return !smoke;
-      if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat)
-        key(&game, event.key.key);
+      if (event.type == SDL_EVENT_KEY_DOWN)
+        key(&game, event.key.key, event.key.repeat);
+      dirty = true;
     }
     if (!smoke && (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)) {
       SDL_Delay(80);
       continue;
     }
-    if (!view_draw(renderer, &game) || !SDL_RenderPresent(renderer))
+    Uint64 now = SDL_GetTicksNS();
+    double dt = SDL_min((double)(now - last) * 1e-9, 0.05);
+    last = now;
+    if (smoke && frames == 1)
+      launch(&game);
+    if (game.state == FLIGHT) {
+      advance(&game, smoke ? (frames == 1 ? 0.5 : 3) : dt);
+      dirty = true;
+    }
+    if (!dirty) {
+      SDL_Delay(16);
+      continue;
+    }
+    dirty = false;
+    if (!view_draw(renderer, texture, &game) || !SDL_RenderPresent(renderer))
       return false;
     if (smoke && ++frames == 3)
       return true;
@@ -66,13 +83,19 @@ int main(int argc, char **argv) {
     return 1;
   }
   SDL_Window *window = SDL_CreateWindow(
-      "Matematik | Koordinat", WIDTH, HEIGHT,
+      "Yörünge Lab", WIDTH, HEIGHT,
       SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
   SDL_Renderer *renderer = window ? SDL_CreateRenderer(window, "vulkan") : NULL;
-  bool ok = renderer && run(window, renderer,
-                            argc == 2 && SDL_strcmp(argv[1], "--smoke") == 0);
+  SDL_Texture *texture =
+      renderer ? SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
+                                   SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT)
+               : NULL;
+  bool ok = texture && run(window, renderer, texture,
+                           argc == 2 && SDL_strcmp(argv[1], "--smoke") == 0);
   if (!ok)
     SDL_Log("Hata: %s", SDL_GetError());
+  if (texture)
+    SDL_DestroyTexture(texture);
   if (renderer)
     SDL_DestroyRenderer(renderer);
   if (window)

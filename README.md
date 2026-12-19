@@ -1,25 +1,30 @@
 # Yörünge Lab
 
-## Oyun tasarımı
+Kapsülü üç görevde yeşil iniş bölgesine indir. Turuncu engelin üstünden geçmen gerekir.
+Sol ve sağ oklar açıyı (20–70°), yukarı ve aşağı oklar hızı (8–13 m/s) değiştirir.
+Boşluk veya Enter ile fırlat. İsabetten sonra aynı tuşla ilerle ya da oklarla
+aynı görevde deneye devam et. Esc ile çık.
 
-Bir araştırma kapsülünü engellerin üzerinden geçirip hedef bölgeye indir.
-Oyuncu y = ax² + bx + c eğrisinin katsayılarını değiştirir ve uçuşu başlatır.
-Hedef, dairesel iniş alanının içinde kalmaktır. Denemeler kaydedildikçe
-“Fırlatma açısı hedefe uzaklığı nasıl etkiliyor?” sorusu için aynı başlangıç
-hızı ve yükseklikte toplanan veriler grafik üzerinde karşılaştırılır.
+## Matematik deneyi
 
-Bu mekanikler plan aşamasında. Şu an koordinat alıştırması çalışıyor.
+**Hız sabitken açı, hedefe olan yatay hatayı nasıl değiştirir?**
+İlk görevde hızı 10 m/s tutarak 25°, 35°, 45°, 55° ve 65° açılarını dene.
+Hangi iki açı aynı menzili veriyor? Tahminini grafikteki sonuçlarla karşılaştır.
 
-## İlk prototip
+Modelde hava direnci yoktur, yerçekimi ivmesi 10 m/s² alınır. Başlangıç
+ve iniş yüksekliği sıfırdır. Açı θ, hız v için uçuş denklemi
+**y = −5x² / (v cos θ)² + x tan θ** olur. Kapsül bir noktadır.
+Engel, verilen x konumundaki dikey doğru parçasıdır. Kapsülün bu parçaya
+değmesi atışı bitirir. Yatay hata, durma konumu ile hedef merkezinin
+x koordinatları arasındaki mutlak farktır.
 
-C23 ve SDL3 ile hazırlanan bu başlangıç sahnesinde ok tuşlarıyla verilen
-(x, y) noktasına git. Yukarı hareket y değerini artırır. Hedefe ulaşınca
-Enter ile ilerle. R seni başlangıç noktasına döndürür. Esc pencereyi kapatır.
-Beşinci hedeften sonra ilk hedefe dönülür.
+Grafik mevcut görevdeki son 12 atışın hatasını ve ortalamasını gösterir.
+Turuncu çarpışmayı, mavi hedef dışına inişi, yeşil isabeti gösterir.
+Kayıtlar görev değişince veya uygulama kapanınca silinir.
 
 ## Derleme
 
-C23 destekli derleyici, CMake 3.25 veya üstü, Ninja, SDL3 (3.2+) ve Vulkan
+C23 destekli derleyici, CMake 3.25 veya üstü, Ninja, pkg-config, Cairo, SDL3 (3.2+) ve Vulkan
 geliştirme paketleri gerekir. Çalıştırmak için Vulkan sürücüsü gerekir.
 
 ```sh
@@ -34,13 +39,12 @@ ctest --test-dir build --output-on-failure
 
 - `src/game.c` hedefleri ve hareket kurallarını yönetir. SDL ve Vulkan bağımlılığı yoktur.
 - `src/main.c` pencereyi açar, SDL olaylarını oyun eylemlerine çevirir ve kareleri sunar.
-- `src/view.c` oyun durumunu 960 × 600 mantıksal alanda çizer. Pencere boyutu değiştiğinde en boy oranı korunur.
-- `tests/game_test.c` sınırları, sıfırlamayı ve hedef geçişlerini denetler.
+- `src/view.c` oyun durumunu 1200 × 760 mantıksal alanda çizer. Pencere boyutu değiştiğinde en boy oranı korunur.
+- `tests/game_test.c` uçuşu, çarpışmayı, deney kaydını ve görev geçişlerini denetler.
 
 Çizim SDL_Renderer üzerinden zorunlu Vulkan arka ucuyla yapılır. SDL3 aygıtı,
 sunum zincirini ve komut tamponlarını yönetir. Uygulama Vulkan API üzerinden
-fiziksel aygıt bilgilerini okuyup terminale yazar. Yazılar geçici olarak
-SDL_RenderDebugText ile ASCII biçiminde çizilir.
+fiziksel aygıt bilgilerini okuyup terminale yazar. Cairo, metinleri ve grafikleri SDL dokusuna çizer. Yazı tipi olarak DejaVu Sans önerilir.
 
 ## Grafik testi
 
