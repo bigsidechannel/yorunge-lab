@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- #7 İsteğe bağlı derlemede pencere ve Vulkan sunumu mathot v0.5.0'a
+  geçti. Fedora 45 X11 doğrulandı. Windows testi bekliyor. İç geçiş
+  oyuncu özelliklerini değiştirmediğinden oyun sürümü 0.1.0 kaldı.
+
 - #6 Motorlu derlemede mathot v0.5.0 ile tuş eşleme ve 10 ms sabit adım
   eklendi. Fedora 45 üzerinde iki Vulkan sürücüsüyle sınandı. Oyun kuralları
   ve oyuncu kontrolleri korunduğu için iç geçişte sürüm 0.1.0 kaldı.

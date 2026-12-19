@@ -154,3 +154,12 @@ ses ve performans denenecek. Öğrenme ve oyun kuralları değişmedi.
 dönüşte uçuşun sıçramaması için küçültülen süre sayılmaz. Ok tekrarları
 SDL'den gelir. Boşluk ve Enter tekrarları fırlatma üretmez. Karşılaştırma
 yapabilmek için bağımsız prototip değişken zamanlı kalır.
+
+<a id="016"></a>
+## 016 · Tek pencere ve ortak sahne
+
+Motorlu hedefte pencere ve Vulkan sunumu mathot v0.5.0'a ait.
+İki hedef Türkçe metin ve parabolü aynı Cairo işleviyle üretir.
+Böylece sunum farkı aynı oyun durumunda piksel düzeyinde sınanır.
+Motorun pencere alıcısı ok tekrarlarını süzdüğü için SDL kuyruğunu
+yalnız uygulama okur. Karar 015'teki tuş davranışı korunur.

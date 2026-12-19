@@ -51,7 +51,9 @@ ctest --test-dir build --output-on-failure
 
 Varsayılan prototip motoru indirmeden çalışır. İki özel depoya erişimi
 olan ortamda [v0.5.0](https://github.com/bigsidechannel/mathot/releases/tag/v0.5.0)
-bağlantısını ayrı derleme dizininde sına.
+bağlantısını ayrı derleme dizininde sına. Ayrıca C++17 derleyicisi,
+SDL3 3.4.22, Vulkan 1.3 veya üstü ve glslc gerekir. Motor yapılandırması
+VMA 3.5.0 başlığını indirip sağlama toplamını denetler.
 
 ```sh
 git submodule update --init -- external/mathot
@@ -68,6 +70,23 @@ Tuşlar ve sunum korunur. Dal güncellemelerinden sonra
 alt modül komutunu tekrarla. CI, sabit commit'i ve bağımsız prototipi
 denetler. Motorlu derleme iki depoya erişimi olan temiz klonda sınanır.
 
+## Motorlu pencere testi
+
+Pencere yöneticisi olan bir masaüstünde %100 ölçekle, 1200 × 760
+istemci alanına yer açarak çalıştır. Linux'ta X11 için
+`export SDL_VIDEO_DRIVER=x11` kullan. [Windows gereksinimleri](docs/IHTIYACLAR.md)
+ayrı kayıtlıdır.
+
+```sh
+cmake -S . -B build-engine -DYORUNGE_MATHOT=ON -DYORUNGE_GPU_TESTS=ON
+cmake --build build-engine
+ctest --test-dir build-engine --output-on-failure
+./build-engine/matematik --smoke
+```
+
+Dört test geçmeli. [Pencere testi](src/display/README.md) gerçek GPU
+çıktısını okur. Motorlu `--smoke` nişan, uçuş ve sonuç karelerini sunar.
+
 ## Kod yapısı
 
 - `src/game.c` hedefleri ve hareket kurallarını yönetir. SDL ve Vulkan bağımlılığı yoktur.
@@ -75,7 +94,8 @@ denetler. Motorlu derleme iki depoya erişimi olan temiz klonda sınanır.
 - `src/view.c` oyun durumunu 1200 × 760 mantıksal alanda çizer. Pencere boyutu değiştiğinde en boy oranı korunur.
 - `tests/game_test.c` uçuşu, çarpışmayı, deney kaydını ve görev geçişlerini denetler.
 
-Çizim SDL_Renderer üzerinden zorunlu Vulkan arka ucuyla yapılır. SDL3 aygıtı,
+Motorlu hedefte [display](src/display/README.md) pencereyi ve Vulkan sunumunu mathot ile yönetir.
+Bağımsız prototipte çizim SDL_Renderer üzerinden zorunlu Vulkan arka ucuyla yapılır. SDL3 aygıtı,
 sunum zincirini ve komut tamponlarını yönetir. Uygulama Vulkan API üzerinden
 fiziksel aygıt bilgilerini okuyup terminale yazar. Cairo, metinleri ve grafikleri SDL dokusuna çizer. Yazı tipi olarak DejaVu Sans önerilir.
 

@@ -4,6 +4,7 @@
 kuralları uygular. [view.c](../src/view.c) güncel durumu okur ve çizer.
 Kuralların testi [game_test.c](../tests/game_test.c) içinde çalışır.
 
+[Motorlu uygulama](../src/engine_main.c) pencere ve Vulkan sunumunu [display](../src/display/README.md) ile yönetir.
 Motorlu derlemede [controls](../src/controls/README.md) bu kuralları 10 ms adımlarla uygular.
 
 ## Bir atışın yaşamı

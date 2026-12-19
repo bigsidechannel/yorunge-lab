@@ -6,7 +6,8 @@
 | [Oyun mantığı](game.h) | Çağıranın sahip olduğu Game içinde SI birimleriyle çalışır. Açı girdisi derecedir. SDL veya GPU gerektirmez. | [Mantık testleri](../tests/game_test.c) |
 | [Görünüm](view.h) | Uygulamadan ödünç alınan çizici ve dokuya oyunun anlık durumunu çizer. Başarısızlığı çağırana iletir. | [Grafik testi](../README.md#grafik-testi) |
 
-Motorlu uygulama [controls](controls/README.md) ile eylemleri ve sabit adımları işler.
+[Motorlu uygulama](engine_main.c) [display](display/README.md) ile Cairo sahnesini Vulkan penceresine sunar.
+Uygulama [controls](controls/README.md) ile eylemleri ve sabit adımları işler.
 `--engine-version` sorgusu SDL başlatmadan sürümü okur.
 
 Örnek akışta uygulama önce `game_start` ile durumu alır. Oyuncu boşluğa

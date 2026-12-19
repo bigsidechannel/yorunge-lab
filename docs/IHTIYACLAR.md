@@ -34,3 +34,20 @@ geçici bir seçimle kesinleştirme.
 
 Sadece ilgili alanları doldur. Bilinmeyen bir ayrıntıyı zorunlu şart gibi
 yazma. Teslimden sonra gerçek dosya yolu, lisans ve kontrol sonucunu kaydet.
+
+## Windows pencere testi · bekliyor
+
+[Oyun #7](https://github.com/bigsidechannel/yorunge-lab/issues/7)
+için yerel Windows masaüstü bu Linux ortamında bulunmuyor. Oyun CI'ı
+özel motor deposunu derlemiyor. Wine sonucu Windows kanıtı sayılmaz.
+
+- Hedef ortam lisanslı Windows 11 x64, %100 ölçek, Vulkan 1.3 destekli
+  sürücü ve iki özel depoya okuma erişimi olan bir masaüstü.
+- Örnek araç zinciri MSYS2 UCRT64, GCC C23 ve C++17, Ninja, CMake 3.25+,
+  pkg-config, Cairo (LGPL/MPL), SDL3 3.4.22 (zlib), Vulkan SDK ve glslc
+  (bileşenlerin kendi lisansları), VMA 3.5.0 (MIT). DejaVu Sans önerilir.
+  Araçlar yerelde kalır. Lisans anahtarı veya ikili paket paylaşılmaz.
+- Oyun kökünde [motorlu derlemeyi ve pencere testini](../README.md#motorlu-pencere-testi)
+  çalıştır. Alt modül `external/mathot`, çıktı `build-engine/matematik.exe`.
+  İşe commit, Windows sürümü, GPU ve sürücü, CTest sonucu, üç kare ve
+  boyut değişimi, küçültme, geri dönüş gözlemlerini ekle.

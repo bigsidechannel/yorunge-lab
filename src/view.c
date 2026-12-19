@@ -154,11 +154,7 @@ static void draw(cairo_t *c, const Game *g) {
   label(c, 906, 487, 17, bg,
         g->state == FLIGHT ? "Uçuş sürüyor" : "Boşluk   /   %s", action);
 }
-bool view_draw(SDL_Renderer *r, SDL_Texture *texture, const Game *g) {
-  void *pixels;
-  int pitch;
-  if (!SDL_LockTexture(texture, NULL, &pixels, &pitch))
-    return false;
+bool view_paint(void *pixels, int pitch, const Game *g) {
   cairo_surface_t *s = cairo_image_surface_create_for_data(
       pixels, CAIRO_FORMAT_ARGB32, WIDTH, HEIGHT, pitch);
   cairo_t *c = cairo_create(s);
@@ -168,9 +164,20 @@ bool view_draw(SDL_Renderer *r, SDL_Texture *texture, const Game *g) {
             cairo_surface_status(s) == CAIRO_STATUS_SUCCESS;
   cairo_destroy(c);
   cairo_surface_destroy(s);
+  return ok;
+}
+
+#ifndef YORUNGE_MATHOT
+bool view_draw(SDL_Renderer *r, SDL_Texture *texture, const Game *g) {
+  void *pixels;
+  int pitch;
+  if (!SDL_LockTexture(texture, NULL, &pixels, &pitch))
+    return false;
+  bool ok = view_paint(pixels, pitch, g);
   SDL_UnlockTexture(texture);
   if (!ok)
     return SDL_SetError("Çizim başarısız");
   return SDL_SetRenderDrawColor(r, 9, 15, 30, 255) && SDL_RenderClear(r) &&
          SDL_RenderTexture(r, texture, NULL, NULL);
 }
+#endif
