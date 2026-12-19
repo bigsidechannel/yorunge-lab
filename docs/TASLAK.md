@@ -61,7 +61,7 @@ Karar verildi. Sol sütun çalışan prototipi, sağ sütun hedef mimariyi göst
 [Karar 010](KARARLAR.md#010) uyarınca motorun dizinleri ve örnekleri
 [mathot taslağında](https://github.com/bigsidechannel/mathot/blob/main/docs/TASLAK.md)
 tutulur. Burada oyun kuralları, deneyler ve arayüz kalır. Prototip henüz
-mathot gerektirmez. Statik kütüphaneyi edinme ve sürüm seçme yöntemi açık.
+mathot gerektirmez. Entegrasyonda [Git alt modülüyle belirli bir motor sürümü](KARARLAR.md#011) kullanılacak.
 
 ## M4 için öneri · Motor ve oyun sınırı
 

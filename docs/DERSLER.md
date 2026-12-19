@@ -34,3 +34,10 @@ test türünü kaydet. Üç karelik test görsel doğruluğu veya tüm kontrolle
 - Doğrulanmış neden ve kanıt
 - Düzeltme ve tekrarını önleyecek kontrol
 - Regresyon testi veya elle doğrulama adımı ve sonucu
+
+## D03 · Derleyici önbelleğinin yazma iznini kontrol et
+
+Başlık değişince Ninja derlemeyi başlattı fakat ccache kullanıcının
+önbellek dizininde geçici dosya oluşturamadı. Aynı derleme izinli ortamda
+ve ardından CTest başarıyla tamamlandı. Bu hatada önce ccache yolunu ve
+yazma yetkisini doğrula. Kaynak değişikliği yapmadan derlemeyi tekrar sına.

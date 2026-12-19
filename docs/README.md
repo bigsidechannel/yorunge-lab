@@ -4,6 +4,7 @@
 |---|---|
 | Nasıl oynanır ve derlenir? | [Başlangıç](../README.md) |
 | Nerede kaldık? | [Güncel durum](DURUM.md) |
+| Hangi modül neyi yönetir? | [Kaynak dizini](../src/README.md) |
 | Atış nasıl hesaplanıyor? | [Oyun akışı ve veri modeli](OYUN.md) |
 | Ne kararlaştırıldı? | [Kararlar](KARARLAR.md) |
 | Hangi sorular açık? | [Tasarım görüşmesi](TASLAK.md) |

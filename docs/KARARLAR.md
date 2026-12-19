@@ -87,5 +87,22 @@ değerlendireceğiz. Bu karar belirli bir ek kütüphaneyi zorunlu kılmıyor.
 [mathot](https://github.com/bigsidechannel/mathot) bağımsız motor deposudur.
 Yörünge Lab oyununun kodu ve varlıkları bu depoda kalır. Motorun ilk
 çıktısı statik kütüphane olacak. Oyun ileride bu kütüphaneye bağlanacak.
-Motorun nasıl dağıtılacağı ve sürümünün nasıl sabitleneceği henüz açık.
+Sürüm sabitleme kararı için [011](#011) kaydına bak.
 Görsel editör motorun temel sistemlerinden sonra geliştirilecek.
+
+<a id="011"></a>
+## 011 · Motor sürümünü sabitleme ve belge dili
+
+010'daki açık soruyu Git alt modülüyle çözüyoruz. İlk derlenebilir mathot
+sürümüyle entegrasyona geçildiğinde motorun test edilmiş bir etiketinin
+işaret ettiği commit oyun deposunda sabitlenecek. Değişen main dalı otomatik
+izlenmeyecek. Tasarım etiketi kütüphane içermediğinden prototipe eklenmedi.
+
+Güncelleme sırasında eski ve yeni motor etiketiyle commit kimliklerini yaz,
+oyunu yeniden derle, mantık ve grafik testlerini çalıştır. Özel motor deposuna
+erişimi olan temiz bir ortamda alt modülün alınabildiğini de doğrula.
+Uyumluluk doğrulanınca oyun deposundaki referansı ve sürüm notlarını güncelle.
+
+Kod ve API adları İngilizce, açıklamalar ve teknik belgeler Türkçe olacak.
+Her modül kendi README.md dosyasını taşıyacak. Dışarıya açık C bildirimleri
+Doxygen biçiminde açıklanacak. Otomatik HTML üretimi sonraki aşamadır.

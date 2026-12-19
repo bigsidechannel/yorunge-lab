@@ -16,7 +16,7 @@ Mevcut prototip hâlâ SDL_Renderer ve Cairo kullanıyor.
 
 **Depolar** — [mathot](https://github.com/bigsidechannel/mathot) ayrı
 bir depodur. [Statik kütüphane ve ileride editör](KARARLAR.md#010)
-kararlaştırıldı. Bugünkü prototip tek başına derlenir.
+kararlaştırıldı. [Git alt modülü](KARARLAR.md#011) ile entegrasyon ilk çalışan motor sürümünü bekliyor. Bugünkü prototip tek başına derlenir.
 
 **Sıradaki adım** — [M4 taslağı](TASLAK.md) üzerinden mathot ile oyunun
 hangi verileri paylaşacağını netleştir. Sonra öğrenme hedefleri ve oyun

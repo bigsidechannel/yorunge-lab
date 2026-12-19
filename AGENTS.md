@@ -90,3 +90,7 @@ Oturumda [belge rehberine](docs/README.md) ve [sürüm geçmişine](CHANGELOG.md
 bak. Davranış değişikliğini belge ve testle aynı adımda kaydet. Sürüm
 numarasını [sürüm politikasına](docs/SURUMLER.md) göre sen seç ve kullanıcıya
 gerekçesini bildir. Git eşitlemesi ile sürüm etiketini ayrı yönet.
+
+[Karar 011](docs/KARARLAR.md#011) geçerlidir. Kod ve API adları İngilizce,
+Doxygen açıklamaları ve belgeler Türkçe olsun. Her yeni modülün kendi
+README.md dosyasını ve belge dizinindeki bağlantısını aynı adımda ekle.
