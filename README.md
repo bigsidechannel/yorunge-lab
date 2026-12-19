@@ -1,5 +1,9 @@
 # Yörünge Lab
 
+**Yeni bir modelle başlarken** — “Önce kökteki [AGENTS.md](AGENTS.md) dosyasını ve yönlendirdiği belgeleri oku. Git durumunu kontrol et. Tasarımda kaldığımız yerden devam et.”
+
+[Tasarım soruları](docs/TASLAK.md) · [Hatalardan öğrenme](docs/DERSLER.md) · [Kaynak ihtiyaçları](docs/IHTIYACLAR.md)
+
 [Proje durumu](docs/DURUM.md) · [Kararlar](docs/KARARLAR.md) · [Açık işler](https://github.com/bigsidechannel/yorunge-lab/issues) · [Yeni fikir](https://github.com/bigsidechannel/yorunge-lab/issues/new?template=fikir.yml) · [Hata bildir](https://github.com/bigsidechannel/yorunge-lab/issues/new?template=hata.yml)
 
 Kapsülü üç görevde yeşil iniş bölgesine indir. Turuncu engelin üstünden geçmen gerekir.
@@ -72,10 +76,12 @@ codex
 ```
 
 Mevcut bir kopyada doğrudan proje köküne geç. Yerel değişikliklerini kontrol
-et ve temiz bir dalda `git pull --ff-only` ile güncelle. Yeni Codex oturumunda
-“Projeye kaldığımız yerden devam et” veya “#1 üzerinde çalış” diyebilirsin.
-[AGENTS.md](AGENTS.md) oturum kurallarını içerir. Başka bir araç kullanıyorsan
-önce bu dosyayı okumasını iste.
+et ve temiz bir dalda `git pull --ff-only` ile güncelle.
+
+Her küçük adımı test edip commit ve push ile paylaş. Ardından
+`bash scripts/senkron-kontrol.sh` çalıştır. Betik yalnızca kontrol eder.
+Çıkış kodu 0 temiz ve eşit, 1 farklı veya kaydedilmemiş, 2 uzak dalın
+doğrulanamadığı durumları gösterir. Arka planda otomatik gönderim yapılmaz.
 
 Fikirler ve hatalar GitHub Issues üzerinde tutulur. Yeni kayıt açmadan önce
 kapalı işleri de ara. Çevrimdışı kayıtlar için [bekleyenleri](docs/BEKLEYEN.md)

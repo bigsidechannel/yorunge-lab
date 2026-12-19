@@ -1,5 +1,8 @@
 # Tasarım kararları
 
+001–003 mevcut prototipi tanımlar. Gelecekteki mimari ve oyun kuralları
+için kullanıcı onayı [tasarım görüşmesinde](TASLAK.md) alınacak.
+
 ## 001 · Öğrenme hedefi
 
 Oyuncu bir kapsülü hedefe indirirken üç konuyu birlikte inceler.

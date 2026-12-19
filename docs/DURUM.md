@@ -4,12 +4,15 @@
 engel çarpışması ve son 12 atışın grafiği var. Kayıtlar görevler arasında
 taşınmıyor. Oynanabilir sürümün ilk commit'i `e8890e4`.
 
-**Yarım iş** — Şu anda yarım bırakılmış bir kod değişikliği yok.
+**Aşama** — Mimari ve oyun kurallarını kullanıcı belirliyor. Oyun
+geliştirme duraklatıldı. Açık GitHub önerileri uygulama talimatı değildir.
 
-**Önerilen sonraki iş** — [#1 Sabit hızda karşılaştırma](https://github.com/bigsidechannel/yorunge-lab/issues/1).
-Bu öneri istatistiksel araştırma sorusuyla doğrudan ilişkili. Açık olduğu
-sürece önce örneklem ve ortalama hesaplarını saf C ile test et, sonra
-görünümü ekle. Kullanıcı başka öncelik verirse onu izle.
+**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) M1, M2 ve G1
+yanıtlarını netleştir. Sonra öğrenme hedefleri ve oyun kurallarına geç.
+Yeni oturumda cevaplanmış soruları tekrarlama.
+
+**Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve
+[ihtiyaç kaydını](IHTIYACLAR.md) incele.
 
 **Doğrulama** — Oynanabilir sürüm CTest, Mesa llvmpipe ve fiziksel NVIDIA
 GPU ile üç karelik pencere testinden geçti. Yeni cihazda README'deki
