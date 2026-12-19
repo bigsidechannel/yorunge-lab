@@ -16,10 +16,19 @@ Fedora 45 Debug prototip 1/1, motorlu derleme 2/2 geçti. Her iki hedef
 offscreen llvmpipe ve X11 NVIDIA RTX 5070 Laptop ile üçer kare sundu.
 Khronos doğrulamasında hata görülmedi. Bu test görsel eşitliği ölçmez.
 
-## Sıradaki iş
+## Girdi ve sabit zaman
 
 [Oyun #6](https://github.com/bigsidechannel/yorunge-lab/issues/6)
-için ok tekrarı ve tek fırlatmayı koruyarak sabit adımı sına.
+ile [kontroller](../src/controls/README.md) motorlu hedefe taşındı.
+Fedora 45 GCC Debug ve Clang ASan/UBSan motorlu testleri 3/3 geçti.
+Dört kare aralığında 20 tur aynı sonuçları verdi. İki sunum yolu tekrar
+sınandı. CI bağımsız prototipi ve alt modül referansını kontrol ediyor.
+
+## Sıradaki iş
+
+[Oyun #7](https://github.com/bigsidechannel/yorunge-lab/issues/7)
+için pencere ve Vulkan geçişini küçük adımlara ayır. SDL olay tekrarlarını
+koru. mathot pencere katmanı tekrar olaylarını süzüyor.
 Önce AGENTS.md ve `bash scripts/durum.sh` ile güncel durumu doğrula.
 [Motor devri](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
 ayrı depoda tutulur. İş numaralarını depo adıyla kullan.

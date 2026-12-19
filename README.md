@@ -62,8 +62,9 @@ ctest --test-dir build-engine --output-on-failure
 ./build-engine/matematik --smoke
 ```
 
-Beklenen çıktı `mathot 0.5.0`. Sürüm sorgusu pencere açmaz. Her iki
-derlemede sunum ve kontroller aynı kalır. Dal güncellemelerinden sonra
+Beklenen çıktı `mathot 0.5.0`. Sürüm sorgusu pencere açmaz. Motorlu derlemede
+[girdi eşleme ve 10 ms fizik adımı](src/controls/README.md) kullanılır.
+Tuşlar ve sunum korunur. Dal güncellemelerinden sonra
 alt modül komutunu tekrarla. CI, sabit commit'i ve bağımsız prototipi
 denetler. Motorlu derleme iki depoya erişimi olan temiz klonda sınanır.
 

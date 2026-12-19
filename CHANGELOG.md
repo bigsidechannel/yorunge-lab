@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- #6 Motorlu derlemede mathot v0.5.0 ile tuş eşleme ve 10 ms sabit adım
+  eklendi. Fedora 45 üzerinde iki Vulkan sürücüsüyle sınandı. Oyun kuralları
+  ve oyuncu kontrolleri korunduğu için iç geçişte sürüm 0.1.0 kaldı.
+
 - #5 İlk motor bağlantısı. Önceden bağımlılık yoktu. mathot v0.5.0
   (`0db8e70822369ec4ce4f0ad6610b79671d06ec6f`) isteğe bağlıdır.
   Fedora 45, llvmpipe ve NVIDIA RTX 5070 Laptop ile doğrulandı.

@@ -145,3 +145,12 @@ korunur. `YORUNGE_MATHOT=ON` ile uygulama statik hedefe bağlanır.
 Sürüm kontrolü pencereden önce yapılabilir. Kurallar ve testleri
 motordan bağımsız kalır. Sırayla girdi ve zaman, pencere ve çizim,
 ses ve performans denenecek. Öğrenme ve oyun kuralları değişmedi.
+
+<a id="015"></a>
+## 015 · Sabit fizik saati
+
+012 için ilk uygulamada saniyede 100 adım seçildi. Böylece prototipin
+50 ms gecikme sınırı beş tam adıma denk gelir. Uzun duraklamadan
+dönüşte uçuşun sıçramaması için küçültülen süre sayılmaz. Ok tekrarları
+SDL'den gelir. Boşluk ve Enter tekrarları fırlatma üretmez. Karşılaştırma
+yapabilmek için bağımsız prototip değişken zamanlı kalır.
