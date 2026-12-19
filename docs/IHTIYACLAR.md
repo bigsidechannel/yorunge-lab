@@ -1,7 +1,7 @@
 # Dış kaynak ve araç ihtiyaçları
 
-Şu anda tasarım görüşmesini engelleyen bir eksik yok. Çizim mimarisi ve
-görsel yön netleşmeden belirli bir varlık paketi veya motor seçilmedi.
+Şu anda tasarım görüşmesini engelleyen bir eksik yok. Görsel yön henüz
+seçilmediği için belirli bir varlık paketi gerekmiyor.
 
 ## Bir ihtiyaç ortaya çıktığında
 

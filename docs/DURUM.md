@@ -9,9 +9,13 @@ taşınmıyor. Oynanabilir sürümün ilk commit'i `e8890e4`.
 **Aşama** — Mimari ve oyun kurallarını kullanıcı belirliyor. Oyun
 geliştirme duraklatıldı. Açık GitHub önerileri uygulama talimatı değildir.
 
-**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) M2 karşılaştırmasını
-kullanıcıyla değerlendir ve seçimini kaydet. Sonra öğrenme hedefleri ve oyun kurallarına geç.
-Yeni oturumda cevaplanmış soruları tekrarlama.
+**Hedef mimari** — [Doğrudan Vulkan, SDL3 ve GLSL](KARARLAR.md#006)
+ile [küçük bir oyun motoru](KARARLAR.md#007). Prototip hâlâ SDL_Renderer
+ve Cairo kullanıyor.
+
+**Sıradaki adım** — [Tasarım görüşmesinde](TASLAK.md) V1 için ilk
+görsel kapsamı ve M4 için motor ile oyun arasındaki sınırı netleştir.
+Sonra öğrenme hedefleri ve oyun kurallarına geç.
 
 **Devir** — Yarım kod işi yok. [Dersleri](DERSLER.md) ve
 [ihtiyaç kaydını](IHTIYACLAR.md) incele.

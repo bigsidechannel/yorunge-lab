@@ -43,3 +43,23 @@ Kullanıcı G1 için Git işlemlerini modele devretti. Tamamlanan değişiklikle
 test edip main'e gönder. İş dalı isteğe bağlıdır. Açılırsa testi, güvenli
 birleştirmeyi ve son doğrulamayı model yürütür. Rutin Git adımları için
 kullanıcıya iş bırakma. Çözülemeyen engelleri ve gerekli kararları bildir.
+
+<a id="006"></a>
+## 006 · Doğrudan Vulkan ve SDL3
+
+M2 kararıyla hedef motor C23 kullanacak. SDL3 pencere, olay ve girdi
+işlerini üstlenecek. Vulkan aygıtını, sunum zincirini, komutları ve GPU
+kaynaklarının ömrünü motor yönetecek. Shader dili GLSL olacak. Amaç grafik
+programlamayı öğrenmek ve çizim üzerinde denetim kazanmak. Ek geliştirme
+süresi kabul edildi. Performans kazanımı ölçülmeden varsayılmayacak.
+
+003 çalışan prototipi anlatmaya devam eder. SDL_Renderer ve Cairo kullanan
+mevcut çizim yolu henüz değiştirilmedi. Cairo'nun yeni yapıdaki rolü açık.
+
+<a id="007"></a>
+## 007 · Yeniden kullanılabilir küçük oyun motoru
+
+M3 hedefi, Yörünge Lab dışında başka oyunlara da hizmet edebilecek küçük
+bir motor geliştirmek. Tek bir teslim tarihine göre kapsamı sıkıştırmadan
+küçük, doğrulanabilir adımlarla ilerleyeceğiz. Motorun modül sınırları,
+boyut desteği ve uygulamaya başlama zamanı için karar bekleniyor.

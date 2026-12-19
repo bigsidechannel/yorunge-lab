@@ -7,19 +7,19 @@ Mevcut prototipin davranışı [KARARLAR.md](KARARLAR.md) içinde anlatılır.
 ## Nasıl ilerleyeceğiz?
 
 Her turda birbiriyle ilişkili birkaç soru seç. Kullanıcı kısa yanıt verebilir,
-örneğin “M1 Linux, M2 karşılaştıralım, G1 ayrı dal”. Yanıt gelmeyen karar
+örneğin “O3 iki mod, V1 2B”. Yanıt gelmeyen karar
 açık kalır. Kesinleşen cevabı gerekçesiyle karar kaydına ekle ve ilgili
 sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 
 ## İlk tur · Hedef ve çalışma biçimi
 
 - **M1** [Linux ve Windows seçildi](KARARLAR.md#004). Okul bilgisayarında Vulkan, sürücü kurulumu ve internet erişimi var mı?
-- **M2** Karşılaştırma aşağıda, seçim açık. SDL3 pencereyi ve girdiyi yönetecek. Çizimde SDL3’ün Vulkan arka ucu yeterli mi, yoksa Vulkan aygıtını, komutlarını ve shader'ları doğrudan C kodundan mı yönetmek istiyorsun?
+- **M2** [SDL3 pencere ve girdi, doğrudan Vulkan çizimi ve GLSL seçildi](KARARLAR.md#006).
 - **G1** [Test edilmiş işler main’e gider, iş dallarını model birleştirir](KARARLAR.md#005).
 
 ## İkinci tur · Öğrenme ve oyun kuralları
 
-- **O1** Öğretmenin değerlendirme ölçütleri, teslim tarihi ve sunum süresi nedir?
+- **O1** Teslim tarihi şu an planı sınırlamıyor. Öğretmenin değerlendirme ölçütleri ve sunum süresi nedir?
 - **O2** Üç konudan hangisi ana hedef olsun? Oyuncu oyun sonunda hangi matematiksel sonucu kendi cümlesiyle açıklayabilmeli?
 - **O3** Kapsül ve parabol fikrini koruyalım mı? Serbest deney, görevler veya ikisi birlikte mi olsun?
 - **O4** Atıştan önce denklem, menzil ve tam eğriden hangileri görünsün? Oyuncu önce tahmin yapsın mı?
@@ -28,7 +28,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 
 ## Üçüncü tur · Mimari sınırlar
 
-- **M3** Tek uygulama mı geliştirelim, yoksa başka oyunlara taşınacak ortak bir katman istiyor musun?
+- **M3** [Başka oyunlarda da kullanılabilecek küçük bir motor hedeflendi](KARARLAR.md#007).
 - **M4** Fizik, deney verisi, sahne yönetimi, çizim ve girdi hangi modüllerde olsun? Modüller birbirine hangi verileri iletebilsin?
 - **M5** Cairo gibi ek bağımlılıklar kabul ediliyor mu? Çevrimdışı derleme veya tek klasörle taşınabilir dağıtım gerekiyor mu?
 - **M6** Görevler kod içinde mi, düzenlenebilir dosyalarda mı olsun? Sürüm değiştiğinde eski kayıtlar korunacak mı?
@@ -46,7 +46,7 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 
 ## M2 karşılaştırması
 
-İki seçenekte de C23 ve SDL3 pencere yönetimi korunabilir. Henüz seçim yapılmadı.
+Karar verildi. Sol sütun çalışan prototipi, sağ sütun hedef mimariyi gösterir.
 
 | Konu | SDL3 Vulkan arka ucu | Doğrudan Vulkan |
 |---|---|---|
@@ -56,7 +56,23 @@ sorunun yanına bağlantı koy. Çelişki varsa önce kullanıcıya sor.
 | Eğitim hedefi | Matematik deneyine ve arayüze erken odaklanılabilir. | Vulkan programlamayı öğrenmek için daha çok alan açılır. |
 | Performans | Tam ekran doku aktarımının maliyeti ölçülebilir. | Cairo aynı kalırsa aynı aktarım maliyeti sürebilir. Hızlanma garanti değildir. |
 
-Öneri olarak matematik sunumu öncelikliyse önce mevcut yolu koruyabiliriz.
-Vulkan öğrenmek de başlı başına hedefse ilk bağımsız deneme, SDL penceresinde
-doğrudan Vulkan ile tek renk sunmak ve yeniden boyutlandırmayı sınamak olabilir.
-Her iki yol da kullanıcı kararını bekliyor.
+## M4 için öneri · Motor ve oyun sınırı
+
+Bu bölüm görüşme taslağıdır. Aşağıdaki ayrım henüz onaylanmadı.
+
+| Bölüm | Sorumluluk | Örnek |
+|---|---|---|
+| Platform | SDL3 penceresi, zaman ve girdi olayları | Sağ ok tuşuna basıldı |
+| Çizim | Vulkan kaynakları ve genel çizim işlemleri | Verilen noktaların arasına çizgi çiz |
+| Yörünge Lab | Öğrenme kuralları, fizik ve istatistik | Açıyı değiştir, parabol noktalarını hesapla |
+| Uygulama | Oyunun girdisini ve görsel çıktısını motora bağlama | Yeni noktaları çizime ilet |
+
+**Sınırı nasıl sınarız?** Motoru başka bir uygulama kullandığında kapsül,
+atış veya deney kayıtlarına ihtiyaç duymamalı. Oyun mantığı testleri de
+pencere açmadan ve fiziksel GPU gerektirmeden çalışabilmeli.
+
+**İlk küçük deneme önerisi** — Uygulamaya geçiş onaylandığında mevcut
+oyunu koruyarak ayrı bir örnekte SDL3 penceresine doğrudan Vulkan ile tek
+renk sun. Pencere boyutunu değiştir, küçültüp geri aç ve kapat. Doğrulama
+katmanı hatalarını ve kullanılan aygıtı kaydet. Linux ve Windows sonuçlarını
+ayrı raporla. Oyun aktarımına bu denemede başlama.
