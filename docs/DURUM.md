@@ -29,11 +29,9 @@ onaylandı. Bu plan henüz uygulanmamış motor kontrollerini de içeriyor.
 
 [Motor mimarisi](https://github.com/bigsidechannel/mathot/blob/main/docs/MIMARI.md)
 ve [geliştirme sırası](https://github.com/bigsidechannel/mathot/blob/main/docs/YOL_HARITASI.md)
-belgelendi. Motor uygulamasına başlandı. [mathot #1](https://github.com/bigsidechannel/mathot/issues/1)
-tamamlandı. [v0.1.0-dev.1](https://github.com/bigsidechannel/mathot/tree/v0.1.0-dev.1)
-yalnızca sürüm bilgisi sunan statik çekirdektir. Motor tarafında sırada
-[hata yönetimi ve günlükleme](https://github.com/bigsidechannel/mathot/issues/2)
-var. Motorun kendi deposundaki güncel durumu kontrol et.
+belgelendi. Motorun uygulama aşaması başladı. Güncel sürüm ve sonraki
+motor işi için [mathot devir belgesini](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
+kontrol et. Oyun henüz belirli bir motor sürümüne bağlanmadı.
 
 **Sıradaki adım** — Oyun tasarımında [öğrenme hedeflerini ve kuralları](TASLAK.md)
 netleştir. Mevcut prototip motoru henüz kullanmıyor.
