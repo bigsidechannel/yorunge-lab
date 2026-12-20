@@ -1,5 +1,6 @@
 /** @file game.h
- * @brief Atışlar, görev geçişleri, ana menü ve deney kayıtları.
+ * @brief Atışlar, görev geçişleri, ana menü, çoklu dil, erişilebilirlik ve
+ * profil kaydı.
  */
 #ifndef GAME_H
 #define GAME_H
@@ -7,6 +8,7 @@
 enum { LEVELS = 3, HISTORY = 12 };
 typedef struct {
   const char *name;
+  const char *name_en;
   double target, radius, wall, height;
 } Mission;
 extern const Mission missions[LEVELS];
@@ -29,6 +31,10 @@ typedef struct {
   int count;
   bool menu;
   int filter_speed;
+  bool english;
+  int color_mode;
+  bool cleared[LEVELS];
+  double best_error[LEVELS];
 } Game;
 /** @brief İlk görevi 35 derece, 10 m/s ve boş geçmişle oluşturur.
  */
@@ -62,7 +68,21 @@ void set_speed_filter(Game *g, int speed);
 /** @brief Deney filtresini sırayla tüm hızlar ve 8..13 m/s arasında döndürür.
  */
 void cycle_speed_filter(Game *g);
-/** @brief Etkin hız filtresine uyan atışların örneklem ve ortalama hatasını döndürür.
+/** @brief Arayüz dilini Türkçe ve İngilizce arasında değiştirir.
+ */
+void toggle_language(Game *g);
+/** @brief Standart ve renk körlüğü/yüksek karşıtlık paleti arasında geçer.
+ */
+void toggle_color_mode(Game *g);
+/** @brief Dil, erişilebilirlik ve görev ilerlemesini sağlama toplamlı dosyaya
+ * kaydeder.
+ */
+bool game_save_profile(const Game *g, const char *path);
+/** @brief Sağlama toplamlı profil dosyasını yükler; bozuksa durumu korur.
+ */
+bool game_load_profile(Game *g, const char *path);
+/** @brief Etkin hız filtresine uyan atışların örneklem ve ortalama hatasını
+ * döndürür.
  */
 TrialStats trial_stats(const Game *g);
 /** @brief Başlangıç eğimini döndürür. Birimsizdir.
@@ -71,7 +91,8 @@ double slope(const Game *g);
 /** @brief Parabolün ikinci derece katsayısını döndürür (1/m).
  */
 double curvature(const Game *g);
-/** @brief Yatay x uzaklığındaki teorik yüksekliği döndürür. İki değer de metre cinsindendir.
+/** @brief Yatay x uzaklığındaki teorik yüksekliği döndürür. İki değer de metre
+ * cinsindendir.
  */
 double altitude(const Game *g, double x);
 /** @brief Yatay x konumundaki parabol teğet açısını radyan cinsinden döndürür.
@@ -80,7 +101,8 @@ double tangent_angle(const Game *g, double x);
 /** @brief Engelsiz uçuşun yatay menzilini metre cinsinden döndürür.
  */
 double range(const Game *g);
-/** @brief Engel veya zeminle ilk temasın yatay konumunu metre cinsinden döndürür.
+/** @brief Engel veya zeminle ilk temasın yatay konumunu metre cinsinden
+ * döndürür.
  */
 double stop_x(const Game *g);
 #endif

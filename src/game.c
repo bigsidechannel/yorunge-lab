@@ -1,10 +1,18 @@
 #include "game.h"
 #include <math.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <string.h>
-const Mission missions[LEVELS] = {{"Ay ovası", 8, .5, 0, 0},
-                                  {"Kristal sırtı", 12, .45, 6, 3.5},
-                                  {"Son geçit", 15, .35, 8, 5}};
-Game game_start(void) { return (Game){.angle = 35, .speed = 10}; }
+const Mission missions[LEVELS] = {
+    {"Ay ovası", "Lunar Plain", 8, .5, 0, 0},
+    {"Kristal sırtı", "Crystal Ridge", 12, .45, 6, 3.5},
+    {"Son geçit", "Final Gate", 15, .35, 8, 5}};
+Game game_start(void) {
+  Game g = {.angle = 35, .speed = 10};
+  for (int i = 0; i < LEVELS; i++)
+    g.best_error[i] = -1.0;
+  return g;
+}
 static double radians(const Game *g) {
   return g->angle * 3.141592653589793 / 180;
 }
@@ -33,13 +41,22 @@ void toggle_menu(Game *g) {
     return;
   g->menu = !g->menu;
 }
+static void keep_profile(Game *dst, const Game *src) {
+  dst->filter_speed = src->filter_speed;
+  dst->english = src->english;
+  dst->color_mode = src->color_mode;
+  for (int i = 0; i < LEVELS; i++) {
+    dst->cleared[i] = src->cleared[i];
+    dst->best_error[i] = src->best_error[i];
+  }
+}
 void select_mission(Game *g, int level) {
   if (level < 0 || level >= LEVELS)
     return;
-  int saved_filter = g->filter_speed;
+  Game prev = *g;
   *g = game_start();
+  keep_profile(g, &prev);
   g->level = level;
-  g->filter_speed = saved_filter;
 }
 void reset_mission(Game *g) { select_mission(g, g->level); }
 void set_speed_filter(Game *g, int speed) {
@@ -53,6 +70,67 @@ void cycle_speed_filter(Game *g) {
     g->filter_speed = 0;
   else
     g->filter_speed++;
+}
+void toggle_language(Game *g) { g->english = !g->english; }
+void toggle_color_mode(Game *g) { g->color_mode = (g->color_mode + 1) % 2; }
+static uint32_t profile_hash(const char *buf) {
+  uint32_t h = 2166136261u;
+  for (size_t i = 0; buf[i] != '\0'; i++) {
+    h ^= (uint8_t)buf[i];
+    h *= 16777619u;
+  }
+  return h;
+}
+bool game_save_profile(const Game *g, const char *path) {
+  if (!g || !path || path[0] == '\0')
+    return false;
+  char payload[256];
+  int n = snprintf(payload, sizeof payload,
+                   "YL1 %d %d %d %d %.4f %d %.4f %d %.4f", g->english ? 1 : 0,
+                   g->color_mode, g->filter_speed, g->cleared[0] ? 1 : 0,
+                   g->best_error[0], g->cleared[1] ? 1 : 0, g->best_error[1],
+                   g->cleared[2] ? 1 : 0, g->best_error[2]);
+  if (n <= 0 || (size_t)n >= sizeof payload)
+    return false;
+  FILE *f = fopen(path, "wb");
+  if (!f)
+    return false;
+  int w = fprintf(f, "%s %08x\n", payload, profile_hash(payload));
+  bool ok = w > 0 && fclose(f) == 0;
+  return ok;
+}
+bool game_load_profile(Game *g, const char *path) {
+  if (!g || !path || path[0] == '\0')
+    return false;
+  FILE *f = fopen(path, "rb");
+  if (!f)
+    return false;
+  char line[320];
+  bool read_ok = fgets(line, sizeof line, f) != NULL;
+  fclose(f);
+  if (!read_ok)
+    return false;
+  int en = 0, cm = 0, fs = 0, c0 = 0, c1 = 0, c2 = 0;
+  double b0 = -1, b1 = -1, b2 = -1;
+  unsigned hash = 0;
+  if (sscanf(line, "YL1 %d %d %d %d %lf %d %lf %d %lf %x", &en, &cm, &fs, &c0,
+             &b0, &c1, &b1, &c2, &b2, &hash) != 10)
+    return false;
+  char check[256];
+  snprintf(check, sizeof check, "YL1 %d %d %d %d %.4f %d %.4f %d %.4f", en, cm,
+           fs, c0, b0, c1, b1, c2, b2);
+  if (profile_hash(check) != hash)
+    return false;
+  g->english = en != 0;
+  g->color_mode = (cm == 1) ? 1 : 0;
+  set_speed_filter(g, fs);
+  g->cleared[0] = c0 != 0;
+  g->cleared[1] = c1 != 0;
+  g->cleared[2] = c2 != 0;
+  g->best_error[0] = b0;
+  g->best_error[1] = b1;
+  g->best_error[2] = b2;
+  return true;
 }
 TrialStats trial_stats(const Game *g) {
   TrialStats s = {0};
@@ -92,7 +170,9 @@ void launch(Game *g) {
   if (g->state == FLIGHT)
     return;
   if (g->state == COMPLETE) {
+    Game prev = *g;
     *g = game_start();
+    keep_profile(g, &prev);
     return;
   }
   if (g->state == HIT) {
@@ -117,6 +197,11 @@ void advance(Game *g, double seconds) {
   const Mission *m = &missions[g->level];
   double error = fabs(end - m->target);
   g->state = end < range(g) ? BLOCKED : error <= m->radius ? HIT : MISS;
+  if (g->state == HIT) {
+    g->cleared[g->level] = true;
+    if (g->best_error[g->level] < 0.0 || error < g->best_error[g->level])
+      g->best_error[g->level] = error;
+  }
   if (g->count == HISTORY) {
     memmove(g->trials, g->trials + 1, (HISTORY - 1) * sizeof(Trial));
     g->count--;

@@ -1,11 +1,11 @@
 # Yörünge Lab · 20 Aralık 2026
 
 [Karar 014](KARARLAR.md#014) ile motor entegrasyonu başladı.
-[Oyun v0.2.0](https://github.com/bigsidechannel/yorunge-lab/releases/tag/v0.2.0)
-(`#1–#4`: sabit hız filtresi, ana menü/görev seçimi/yeniden oynama, teğete
-yönelen kapsül/uzay sahnesi ve CI `checkout@v5`) tamamlandı; motor sürümleri
-bağımsızdır. Üç görev, analitik uçuş, engeller ve son 12 atışın grafiği
-korunur. [Açık tasarım soruları](TASLAK.md) duruyor.
+[Oyun v1.0.0](https://github.com/bigsidechannel/yorunge-lab/releases/tag/v1.0.0)
+(`mathot v1.18.0` geçişi, TR/EN çoklu dil, renk körlüğü/yüksek karşıtlık kipi,
+sağlama toplamlı profil kaydı ve oyun kumandası desteği) tamamlandı; motor
+sürümleri bağımsızdır. Üç görev, analitik uçuş, engeller ve son 12 atışın
+grafiği korunur. [Açık tasarım soruları](TASLAK.md) duruyor.
 
 ## İlk bağlantı
 

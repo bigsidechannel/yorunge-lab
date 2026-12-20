@@ -44,6 +44,44 @@ static void key(Game *g, SDL_Keycode code, bool repeat) {
     if (!repeat)
       select_mission(g, 2);
     break;
+  case SDLK_L:
+    if (!repeat)
+      toggle_language(g);
+    break;
+  case SDLK_C:
+    if (!repeat)
+      toggle_color_mode(g);
+    break;
+  }
+}
+
+static void gamepad_button(Game *g, Uint8 button) {
+  switch (button) {
+  case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
+    adjust(g, -1, 0);
+    break;
+  case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
+    adjust(g, 1, 0);
+    break;
+  case SDL_GAMEPAD_BUTTON_DPAD_UP:
+    adjust(g, 0, 1);
+    break;
+  case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
+    adjust(g, 0, -1);
+    break;
+  case SDL_GAMEPAD_BUTTON_SOUTH:
+    launch(g);
+    break;
+  case SDL_GAMEPAD_BUTTON_EAST:
+  case SDL_GAMEPAD_BUTTON_START:
+    toggle_menu(g);
+    break;
+  case SDL_GAMEPAD_BUTTON_WEST:
+    cycle_speed_filter(g);
+    break;
+  case SDL_GAMEPAD_BUTTON_NORTH:
+    reset_mission(g);
+    break;
   }
 }
 
@@ -73,6 +111,8 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer,
         return !smoke;
       if (event.type == SDL_EVENT_KEY_DOWN)
         key(&game, event.key.key, event.key.repeat);
+      if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+        gamepad_button(&game, event.gbutton.button);
       dirty = true;
     }
     if (!smoke && (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)) {
@@ -102,7 +142,7 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer,
 }
 
 int main(int argc, char **argv) {
-  if (!SDL_Init(SDL_INIT_VIDEO)) {
+  if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
     SDL_Log("%s", SDL_GetError());
     return 1;
   }

@@ -87,4 +87,25 @@ int main(void) {
   CHECK(g.level == 1 && g.count == 0 && g.state == AIM);
   select_mission(&g, 2);
   CHECK(g.level == 2 && g.count == 0 && g.state == AIM);
+
+  /* v1.0.0: Dil, erisilebilirlik renk kipi ve profil kayit/yukleme */
+  toggle_language(&g);
+  toggle_color_mode(&g);
+  CHECK(g.english && g.color_mode == 1);
+  g.cleared[0] = true;
+  g.best_error[0] = 0.125;
+  const char *profile_path = "yorunge_test_profile.dat";
+  CHECK(game_save_profile(&g, profile_path));
+  Game loaded = game_start();
+  CHECK(game_load_profile(&loaded, profile_path));
+  CHECK(loaded.english && loaded.color_mode == 1 && loaded.cleared[0] &&
+        fabs(loaded.best_error[0] - 0.125) < 1e-3);
+  /* Bozuk profil dosyasi reddedilmeli ve durum korunmali */
+  FILE *bad = fopen(profile_path, "wb");
+  CHECK(bad != NULL);
+  fputs("YL1 0 0 0 0 -1 0 -1 0 -1 deadbeef\n", bad);
+  fclose(bad);
+  CHECK(!game_load_profile(&loaded, profile_path));
+  CHECK(loaded.english && loaded.color_mode == 1);
+  remove(profile_path);
 }

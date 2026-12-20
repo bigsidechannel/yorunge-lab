@@ -17,7 +17,9 @@ Sol ve sağ oklar açıyı (20–70°), yukarı ve aşağı oklar hızı (8–13
 Boşluk veya Enter ile fırlat. İsabetten sonra aynı tuşla ilerle ya da oklarla
 aynı görevde deneye devam et. **M** ile ana menüyü aç/kapat, **1 / 2 / 3** ile
 üç görevden birini temiz kayıtla seç, **R** ile mevcut görevi sıfırla, **F** ile
-deney kaydında sabit hız filtresini değiştir. Esc ile çık.
+deney kaydında sabit hız filtresini değiştir, **L** ile TR/EN dil değiştir,
+**C** ile renk körlüğü / yüksek karşıtlık kipini aç/kapat. Oyun kumandası
+(D-Pad + A/B/X/Y) desteklenir. Esc ile çık.
 
 ## Matematik deneyi
 
@@ -52,7 +54,7 @@ ctest --test-dir build --output-on-failure
 ## mathot ile derleme
 
 Varsayılan prototip motoru indirmeden çalışır. İki özel depoya erişimi
-olan ortamda [v1.0.0](https://github.com/bigsidechannel/mathot/releases/tag/v1.0.0)
+olan ortamda [v1.18.0](https://github.com/bigsidechannel/mathot/releases/tag/v1.18.0)
 bağlantısını ayrı derleme dizininde sına. Ayrıca C++17 derleyicisi,
 SDL3 3.4.22, Vulkan 1.3 veya üstü ve glslc gerekir. Motor yapılandırması
 VMA 3.5.0 başlığını indirip sağlama toplamını denetler.
@@ -66,7 +68,7 @@ ctest --test-dir build-engine --output-on-failure
 ./build-engine/matematik --smoke
 ```
 
-Beklenen çıktı `mathot 1.0.0`. Sürüm sorgusu pencere açmaz. Motorlu derlemede
+Beklenen çıktı `mathot 1.18.0`. Sürüm sorgusu pencere açmaz. Motorlu derlemede
 [girdi eşleme ve 10 ms fizik adımı](src/controls/README.md) kullanılır.
 Tuşlar ve sunum korunur. Dal güncellemelerinden sonra
 alt modül komutunu tekrarla. CI, sabit commit'i ve bağımsız prototipi
@@ -97,7 +99,7 @@ Windows x64 üzerinde CTest kurulu değilse aynı test programlarını
 scripts\windows-test.cmd build-engine
 ```
 
-Sürüm satırında `mathot 1.0.0` ve sonda `PASS` beklenir. Betik ilk
+Sürüm satırında `mathot 1.18.0` ve sonda `PASS` beklenir. Betik ilk
 başarısız komutta durur. [Sınanan ortam](docs/IHTIYACLAR.md) yazılımsal
 Vulkan kullanır.
 

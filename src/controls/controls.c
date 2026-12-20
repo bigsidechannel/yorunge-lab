@@ -1,6 +1,6 @@
 #include "controls.h"
 
-enum { LEFT, RIGHT, UP, DOWN, FIRE, MENU, RESET, FILTER, M1, M2, M3 };
+enum { LEFT, RIGHT, UP, DOWN, FIRE, MENU, RESET, FILTER, M1, M2, M3, LANG, COLOR };
 enum {
   STEP_NS = 10000000,
   MAX_FRAME_NS = 50000000,
@@ -17,6 +17,7 @@ static const struct {
     {SDLK_M, MENU, true},         {SDLK_R, RESET, true},
     {SDLK_F, FILTER, true},       {SDLK_1, M1, true},
     {SDLK_2, M2, true},           {SDLK_3, M3, true},
+    {SDLK_L, LANG, true},         {SDLK_C, COLOR, true},
 };
 enum { BINDINGS = sizeof(bindings) / sizeof(*bindings) };
 
@@ -88,6 +89,10 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         select_mission(game, 1);
       else if (action == M3)
         select_mission(game, 2);
+      else if (action == LANG)
+        toggle_language(game);
+      else if (action == COLOR)
+        toggle_color_mode(game);
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));

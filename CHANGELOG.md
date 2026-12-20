@@ -2,6 +2,16 @@
 
 ## Yayımlanmamış
 
+## 1.0.0 — 2026-12-20
+
+İlk tam kararlı oyun sürümü ve `mathot v1.18.0` geçişi:
+
+- **Çoklu dil (TR/EN)**: **L** tuşuyla Türkçe ve İngilizce arasında anında geçiş.
+- **Erişilebilirlik renk kipi**: **C** tuşuyla yüksek karşıtlık / renk körlüğü uyumlu palet.
+- **Profil ve ilerleme kaydı**: Görev tamamlama ve en iyi yatay hata takibi ile sağlama toplamlı profil kaydetme/yükleme (`game_save_profile`, `game_load_profile`).
+- **Oyun kumandası desteği**: D-Pad ve A/B/X/Y/Start tuşları.
+- **Motor geçişi**: `external/mathot` alt modülü `v1.18.0` (`e3cce0c`) sürümüne yükseltildi; bağımsız prototip ve motorlu derleme (`4/4`) doğrulandı.
+
 ## 0.2.0 — 2026-12-20
 
 Oyuncu özelliklerini ve görsel sunumu genişleten sürüm (`#1`, `#2`, `#3`, `#4`):
