@@ -1,8 +1,8 @@
 # controls · Tuşlar ve oyun saati
 
-[Uygulama](../main.c) yalnız `YORUNGE_MATHOT=ON` iken bu katmanı kullanır.
+[Uygulama](../engine_main.c) yalnız `YORUNGE_MATHOT=ON` iken bu katmanı kullanır.
 [Kurallar](../game.h) pencere veya motor başlığı içermez.
-SDL3 tuş kodları ile mathot v0.5.0 girdi eşleyicisi gerekir.
+SDL3 tuş kodları ile mathot v1.0.0 girdi eşleyicisi gerekir.
 
 ```c
 Controls c = {0};

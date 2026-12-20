@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- #9 İsteğe bağlı motor bağlantısı mathot 1.0.0 sürümüne taşındı.
+  Oyun davranışı korundu. [Doğrulama](docs/DURUM.md).
+
 - #8 İki Vulkan yoluna ortak [performans ölçümü](docs/PERFORMANS.md)
   eklendi. Yalnız test ve belge değiştiği için oyun 0.1.0 kaldı.
 

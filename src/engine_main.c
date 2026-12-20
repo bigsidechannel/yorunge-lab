@@ -22,7 +22,7 @@ static bool run(Display *d, Controls *controls, bool smoke) {
     if (smoke && mt_time_ns() - start > UINT64_C(15000000000))
       return false;
     SDL_Event event;
-    // mathot 0.5.0 pencere alıcısı ok tekrarlarını süzer. Tek olay
+    // Varsayılan mt_window_poll ok tekrarlarını süzer. Tek olay
     // kuyruğunu doğrudan okuyarak SDL tekrar zamanlarını koru.
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_EVENT_QUIT ||

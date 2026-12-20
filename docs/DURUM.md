@@ -48,13 +48,14 @@ karelik sunum geçti. Windows ses testi yapılmadı. Oyun sessiz kalır.
 üzerinde 708 kare ve 492 bekleme adımı ayrı sayıldı. Ölçülen medyan
 süre prototipte 11,889 ms, mathot ile 6,953 ms oldu. Atışlar eşleşti.
 
-## Sıradaki iş
+## Güncel bağlantı ve sıradaki iş
 
-Oyun #5–#8 kapalı. [Motor #19 değerlendirmesi](https://github.com/bigsidechannel/mathot/blob/af2be0d/docs/YOL_HARITASI.md#uyum)
-ile v0.5.0 sabit kaldı. Oyun sürümü 0.1.0. Alt modül güncellemesi yok.
-Sıradaki onaylı çalışma motor deposundaki [#20](https://github.com/bigsidechannel/mathot/issues/20)
-için önceki kilometre taşının kapanışını doğrulayıp 2D çizgi örneğini
-piksel denetimiyle sınamak. Oyun #1–#4 ayrı önerilerdir.
-Önce AGENTS.md ve `bash scripts/durum.sh` ile güncel durumu doğrula.
-[Motor devri](https://github.com/bigsidechannel/mathot/blob/main/docs/DURUM.md)
-ayrı depoda tutulur. İş numaralarını depo adıyla kullan.
+[Oyun #9](https://github.com/bigsidechannel/yorunge-lab/issues/9) ile
+[mathot v1.0.0](https://github.com/bigsidechannel/mathot/releases/tag/v1.0.0)
+sabitlendi. [Karar 019](KARARLAR.md#019) geçerli. Fedora 45 üzerinde
+bağımsız prototip 1/1 ve ekran dışı sunum geçti. X11 üzerinde NVIDIA
+ve llvmpipe ile Debug ve Release ayrı ayrı 5/5 geçti. Her denemede
+üç kare sunuldu. Windows'taki eski sonuçlar v0.5.0'a aittir.
+
+Sonraki motor işi [mathot yol haritasındaki](https://github.com/bigsidechannel/mathot/blob/main/docs/YOL_HARITASI.md)
+1.1.0 kamera dönüşümleri. Oyun #1–#4 ayrı önerilerdir.

@@ -180,3 +180,11 @@ aynı uçuş içinde sınanır. Deney oyuna varlık veya aygıt zorunluluğu ekl
 ölçüyoruz. Sunum beklemeleri sürücüye göre farklı çağrılara yansıdığından
 kare toplamına bakıyoruz. Oyuncunun normal döngüsünü değiştirmiyoruz.
 [Senaryo, sınırlar ve sayısal sonuçlar](PERFORMANS.md) birlikte tutulur.
+
+<a id="019"></a>
+## 019 · mathot 1.0.0 ile uyumluluk
+
+Kararlı C23 sürümü kullanıcı onayıyla ilk bağlantıdaki 0.5.0'ın yerini
+aldı. Alt modül ve CI aynı commit'i, CMake ve sürüm testi aynı sürümü
+denetler. Tek SDL olay okuyucusu ve oyun kuralları korunur. Normal
+oyun davranışı değişmediği için oyun sürümü 0.1.0 kalır.
