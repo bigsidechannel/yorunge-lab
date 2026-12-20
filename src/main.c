@@ -52,6 +52,22 @@ static void key(Game *g, SDL_Keycode code, bool repeat) {
     if (!repeat)
       toggle_color_mode(g);
     break;
+  case SDLK_G:
+    if (!repeat)
+      cycle_gravity(g);
+    break;
+  case SDLK_W:
+    if (!repeat)
+      cycle_wind(g);
+    break;
+  case SDLK_P:
+    if (!repeat)
+      replay_last_shot(g);
+    break;
+  case SDLK_E:
+    if (!repeat)
+      game_export_csv(g, "yorunge_deney.csv");
+    break;
   }
 }
 

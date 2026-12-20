@@ -35,6 +35,8 @@ typedef struct {
   int color_mode;
   bool cleared[LEVELS];
   double best_error[LEVELS];
+  int gravity_mode;
+  int wind_level;
 } Game;
 /** @brief İlk görevi 35 derece, 10 m/s ve boş geçmişle oluşturur.
  */
@@ -74,6 +76,22 @@ void toggle_language(Game *g);
 /** @brief Standart ve renk körlüğü/yüksek karşıtlık paleti arasında geçer.
  */
 void toggle_color_mode(Game *g);
+/** @brief Yerçekimini Dünya (10.0), Mars (3.71) ve Ay (1.62 m/s²) arasında
+ * döndürür.
+ */
+void cycle_gravity(Game *g);
+/** @brief Etkin yerçekimi ivmesini (m/s²) döndürür.
+ */
+double gravity_value(const Game *g);
+/** @brief Yatay rüzgar hızını (0, +1, -1 m/s) arasında döndürür.
+ */
+void cycle_wind(Game *g);
+/** @brief Kayıtlı son atışın açı ve hızıyla uçuşu yeniden oynatır.
+ */
+bool replay_last_shot(Game *g);
+/** @brief Mevcut deney kayıtlarını CSV dosyası olarak dışa aktarır.
+ */
+bool game_export_csv(const Game *g, const char *path);
 /** @brief Dil, erişilebilirlik ve görev ilerlemesini sağlama toplamlı dosyaya
  * kaydeder.
  */

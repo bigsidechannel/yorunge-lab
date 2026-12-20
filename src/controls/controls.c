@@ -1,6 +1,6 @@
 #include "controls.h"
 
-enum { LEFT, RIGHT, UP, DOWN, FIRE, MENU, RESET, FILTER, M1, M2, M3, LANG, COLOR };
+enum { LEFT, RIGHT, UP, DOWN, FIRE, MENU, RESET, FILTER, M1, M2, M3, LANG, COLOR, GRAV, WIND, REPLAY, CSV };
 enum {
   STEP_NS = 10000000,
   MAX_FRAME_NS = 50000000,
@@ -18,6 +18,8 @@ static const struct {
     {SDLK_F, FILTER, true},       {SDLK_1, M1, true},
     {SDLK_2, M2, true},           {SDLK_3, M3, true},
     {SDLK_L, LANG, true},         {SDLK_C, COLOR, true},
+    {SDLK_G, GRAV, true},         {SDLK_W, WIND, true},
+    {SDLK_P, REPLAY, true},       {SDLK_E, CSV, true},
 };
 enum { BINDINGS = sizeof(bindings) / sizeof(*bindings) };
 
@@ -93,6 +95,14 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         toggle_language(game);
       else if (action == COLOR)
         toggle_color_mode(game);
+      else if (action == GRAV)
+        cycle_gravity(game);
+      else if (action == WIND)
+        cycle_wind(game);
+      else if (action == REPLAY)
+        replay_last_shot(game);
+      else if (action == CSV)
+        game_export_csv(game, "yorunge_deney.csv");
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));

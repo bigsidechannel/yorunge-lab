@@ -2,6 +2,15 @@
 
 ## Yayımlanmamış
 
+## 1.1.0 — 2026-12-20
+
+Yerçekimi/rüzgar laboratuvarı, atış tekrarı, CSV dışa aktarım ve `mathot v1.21.0` geçişi:
+
+- **Yerçekimi ve rüzgar laboratuvarı**: **G** tuşuyla Dünya (`10.0`), Mars (`3.71`) ve Ay (`1.62 m/s²`), **W** tuşuyla yatay rüzgar (`0`, `+1`, `-1 m/s`) seçimi.
+- **Son atış tekrarı (Replay)**: **P** tuşuyla kayıtlı son atışın açı ve hızıyla uçuşu yeniden oynatma (`replay_last_shot`).
+- **CSV dışa aktarım**: **E** tuşuyla 11. sınıf matematik raporu için deney verilerini `yorunge_deney.csv` olarak kaydetme (`game_export_csv`).
+- **Son kullanıcı paketleyici ve motor geçişi**: `scripts/paketle-oyun.sh` eklendi, `external/mathot` alt modülü `v1.21.0` (`45a8aaa`) sürümüne yükseltildi.
+
 ## 1.0.0 — 2026-12-20
 
 İlk tam kararlı oyun sürümü ve `mathot v1.18.0` geçişi:

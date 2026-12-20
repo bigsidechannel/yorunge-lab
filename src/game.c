@@ -16,12 +16,23 @@ Game game_start(void) {
 static double radians(const Game *g) {
   return g->angle * 3.141592653589793 / 180;
 }
-static double vx(const Game *g) { return g->speed * cos(radians(g)); }
-double slope(const Game *g) { return tan(radians(g)); }
-// y = ax² + bx, g = 10 m/s²
+double gravity_value(const Game *g) {
+  if (g->gravity_mode == 1)
+    return 3.71;
+  if (g->gravity_mode == 2)
+    return 1.62;
+  return 10.0;
+}
+static double vx(const Game *g) {
+  double v = g->speed * cos(radians(g)) + (double)g->wind_level;
+  return v > 0.5 ? v : 0.5;
+}
+static double vy(const Game *g) { return g->speed * sin(radians(g)); }
+double slope(const Game *g) { return vy(g) / vx(g); }
+// y = ax² + bx, g = gravity_value(g)
 double curvature(const Game *g) {
   double v = vx(g);
-  return -5 / (v * v);
+  return (-0.5 * gravity_value(g)) / (v * v);
 }
 double altitude(const Game *g, double x) {
   return x * (slope(g) + curvature(g) * x);
@@ -73,6 +84,60 @@ void cycle_speed_filter(Game *g) {
 }
 void toggle_language(Game *g) { g->english = !g->english; }
 void toggle_color_mode(Game *g) { g->color_mode = (g->color_mode + 1) % 2; }
+void cycle_gravity(Game *g) {
+  if (g->state == FLIGHT)
+    return;
+  g->gravity_mode = (g->gravity_mode + 1) % 3;
+  g->state = AIM;
+  g->x = 0;
+}
+void cycle_wind(Game *g) {
+  if (g->state == FLIGHT)
+    return;
+  if (g->wind_level == 0)
+    g->wind_level = 1;
+  else if (g->wind_level == 1)
+    g->wind_level = -1;
+  else
+    g->wind_level = 0;
+  g->state = AIM;
+  g->x = 0;
+}
+bool replay_last_shot(Game *g) {
+  if (!g || g->state == FLIGHT || g->count <= 0)
+    return false;
+  Trial last = g->trials[g->count - 1];
+  g->menu = false;
+  g->angle = last.angle;
+  g->speed = last.speed;
+  g->state = FLIGHT;
+  g->x = 0;
+  return true;
+}
+bool game_export_csv(const Game *g, const char *path) {
+  if (!g || !path || path[0] == '\0')
+    return false;
+  FILE *f = fopen(path, "wb");
+  if (!f)
+    return false;
+  if (fprintf(f, "shot,angle_deg,speed_mps,gravity_mps2,wind_mps,error_m,result\n") <= 0) {
+    fclose(f);
+    return false;
+  }
+  const double grav = gravity_value(g);
+  for (int i = 0; i < g->count; i++) {
+    Trial t = g->trials[i];
+    const char *res = t.result == HIT       ? "HIT"
+                      : t.result == BLOCKED ? "BLOCKED"
+                                            : "MISS";
+    if (fprintf(f, "%d,%d,%d,%.2f,%d,%.4f,%s\n", i + 1, t.angle, t.speed, grav,
+                g->wind_level, t.error, res) <= 0) {
+      fclose(f);
+      return false;
+    }
+  }
+  return fclose(f) == 0;
+}
 static uint32_t profile_hash(const char *buf) {
   uint32_t h = 2166136261u;
   for (size_t i = 0; buf[i] != '\0'; i++) {

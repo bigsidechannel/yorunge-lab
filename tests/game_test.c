@@ -108,4 +108,30 @@ int main(void) {
   CHECK(!game_load_profile(&loaded, profile_path));
   CHECK(loaded.english && loaded.color_mode == 1);
   remove(profile_path);
+
+  /* v1.1.0: Yercekimi, ruzgar, son atis tekrari ve CSV disa aktarma */
+  g = game_start();
+  double r_earth = range(&g);
+  cycle_gravity(&g); /* Mars */
+  CHECK(fabs(gravity_value(&g) - 3.71) < 1e-6 && range(&g) > r_earth * 2.0);
+  cycle_gravity(&g); /* Ay */
+  CHECK(fabs(gravity_value(&g) - 1.62) < 1e-6);
+  cycle_gravity(&g); /* Dunya */
+  cycle_wind(&g);    /* +1 m/s */
+  CHECK(g.wind_level == 1 && range(&g) > r_earth);
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.count == 1);
+  adjust(&g, 10, 1);
+  CHECK(replay_last_shot(&g) && g.state == FLIGHT && g.angle == 35 &&
+        g.speed == 10);
+  advance(&g, 10);
+  const char *csv_path = "yorunge_test_export.csv";
+  CHECK(game_export_csv(&g, csv_path));
+  FILE *cf = fopen(csv_path, "rb");
+  CHECK(cf != NULL);
+  char hdr[128] = {0};
+  CHECK(fgets(hdr, sizeof hdr, cf) != NULL);
+  fclose(cf);
+  remove(csv_path);
 }

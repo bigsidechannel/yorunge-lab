@@ -306,17 +306,25 @@ static void draw(cairo_t *c, const Game *g) {
   label(c, 890, 272, 16, pal.dim, "%s",
         tr(g, "Hız  (Yukarı / Aşağı)", "Speed  (Up / Down)"));
   label(c, 1068, 273, 21, pal.mint, "%d m/s", g->speed);
-  box(c, 890, 300, 250, 1, pal.grid);
-  label(c, 890, 332, 15, pal.dim, "%s",
+  const char *gname = g->gravity_mode == 1 ? "Mars"
+                      : g->gravity_mode == 2 ? tr(g, "Ay", "Moon")
+                                             : tr(g, "Dünya", "Earth");
+  label(c, 890, 304, 14, pal.dim, "g (G): %.2f (%s)  |  W: %+d m/s",
+        gravity_value(g), gname, g->wind_level);
+  box(c, 890, 318, 250, 1, pal.grid);
+  label(c, 890, 344, 15, pal.dim, "%s",
         tr(g, "Engelsiz menzil", "Unobstructed Range"));
-  label(c, 890, 369, 26, pal.ink, "%.2f m", range(g));
+  label(c, 890, 379, 26, pal.ink, "%.2f m", range(g));
+  label(c, 890, 402, 12, pal.dim, "%s",
+        tr(g, "P: Son atış tekrarı  ·  E: CSV dışa aktar",
+           "P: Replay last shot  ·  E: Export CSV"));
   const char *status_tr[] = {"Hedefe iniş yap.", "Kapsül uçuşta…",
                              "Hedefi kaçırdın.", "Engele çarptın.",
                              "Tam isabet!",      "Tüm görevler tamam!"};
   const char *status_en[] = {"Land on the target.", "Capsule in flight…",
                              "Missed target.",      "Hit the wall.",
                              "Direct hit!",         "All missions complete!"};
-  label(c, 890, 415, 17,
+  label(c, 890, 428, 17,
         g->state == BLOCKED || g->state == MISS ? pal.amber : pal.mint, "%s",
         g->english ? status_en[g->state] : status_tr[g->state]);
   const char *action =
