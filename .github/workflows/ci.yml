@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - name: Sabit motor commit'ini doğrula
         run: |
-          test "$(git -c safe.directory="$PWD" rev-parse HEAD:external/mathot)" = 45a8aaa4cf7659dec49a5c40bc2ea3f65753c82e
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD:external/mathot)" = 4eb71b69c0968a3b919b72bad968cf0ba80c2e12
       - run: python3 scripts/belge-kontrol.py
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
       - run: cmake --build build
