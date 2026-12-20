@@ -18,6 +18,9 @@ double curvature(const Game *g) {
 double altitude(const Game *g, double x) {
   return x * (slope(g) + curvature(g) * x);
 }
+double tangent_angle(const Game *g, double x) {
+  return atan(slope(g) + 2.0 * curvature(g) * x);
+}
 double range(const Game *g) { return -slope(g) / curvature(g); }
 double stop_x(const Game *g) {
   const Mission *m = &missions[g->level];
@@ -25,7 +28,55 @@ double stop_x(const Game *g) {
     return m->wall;
   return range(g);
 }
+void toggle_menu(Game *g) {
+  if (g->state == FLIGHT)
+    return;
+  g->menu = !g->menu;
+}
+void select_mission(Game *g, int level) {
+  if (level < 0 || level >= LEVELS)
+    return;
+  int saved_filter = g->filter_speed;
+  *g = game_start();
+  g->level = level;
+  g->filter_speed = saved_filter;
+}
+void reset_mission(Game *g) { select_mission(g, g->level); }
+void set_speed_filter(Game *g, int speed) {
+  if (speed == 0 || (speed >= 8 && speed <= 13))
+    g->filter_speed = speed;
+}
+void cycle_speed_filter(Game *g) {
+  if (g->filter_speed == 0)
+    g->filter_speed = 8;
+  else if (g->filter_speed >= 13)
+    g->filter_speed = 0;
+  else
+    g->filter_speed++;
+}
+TrialStats trial_stats(const Game *g) {
+  TrialStats s = {0};
+  double sum = 0;
+  for (int i = 0; i < g->count; i++) {
+    Trial t = g->trials[i];
+    if (g->filter_speed != 0 && t.speed != g->filter_speed)
+      continue;
+    s.count++;
+    sum += t.error;
+    if (t.result == HIT)
+      s.hits++;
+  }
+  if (s.count > 0)
+    s.mean_error = sum / s.count;
+  return s;
+}
 void adjust(Game *g, int angle, int speed) {
+  if (g->menu) {
+    int delta = angle != 0 ? angle : -speed;
+    if (delta != 0)
+      g->level = (int)fmin(LEVELS - 1, fmax(0, g->level + (delta > 0 ? 1 : -1)));
+    return;
+  }
   if (g->state == FLIGHT || g->state == COMPLETE)
     return;
   g->angle = (int)fmin(70, fmax(20, g->angle + angle));
@@ -34,6 +85,10 @@ void adjust(Game *g, int angle, int speed) {
   g->x = 0;
 }
 void launch(Game *g) {
+  if (g->menu) {
+    select_mission(g, g->level);
+    return;
+  }
   if (g->state == FLIGHT)
     return;
   if (g->state == COMPLETE) {
@@ -45,9 +100,7 @@ void launch(Game *g) {
       g->state = COMPLETE;
       return;
     }
-    int n = g->level + 1;
-    *g = game_start();
-    g->level = n;
+    select_mission(g, g->level + 1);
     return;
   }
   g->state = FLIGHT;

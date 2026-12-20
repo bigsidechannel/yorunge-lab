@@ -1,6 +1,6 @@
 #include "controls.h"
 
-enum { LEFT, RIGHT, UP, DOWN, FIRE };
+enum { LEFT, RIGHT, UP, DOWN, FIRE, MENU, RESET, FILTER, M1, M2, M3 };
 enum {
   STEP_NS = 10000000,
   MAX_FRAME_NS = 50000000,
@@ -9,8 +9,15 @@ enum {
 static const struct {
   SDL_Keycode key;
   unsigned action;
-} bindings[] = {{SDLK_LEFT, LEFT}, {SDLK_RIGHT, RIGHT}, {SDLK_UP, UP},
-                {SDLK_DOWN, DOWN}, {SDLK_SPACE, FIRE},  {SDLK_RETURN, FIRE}};
+  bool no_repeat;
+} bindings[] = {
+    {SDLK_LEFT, LEFT, false},     {SDLK_RIGHT, RIGHT, false},
+    {SDLK_UP, UP, false},         {SDLK_DOWN, DOWN, false},
+    {SDLK_SPACE, FIRE, true},     {SDLK_RETURN, FIRE, true},
+    {SDLK_M, MENU, true},         {SDLK_R, RESET, true},
+    {SDLK_F, FILTER, true},       {SDLK_1, M1, true},
+    {SDLK_2, M2, true},           {SDLK_3, M3, true},
+};
 enum { BINDINGS = sizeof(bindings) / sizeof(*bindings) };
 
 MtResult controls_init(Controls *c, uint64_t start_ns) {
@@ -33,7 +40,7 @@ MtResult controls_key(Controls *c, SDL_Keycode key, bool repeat,
   unsigned i = 0;
   while (i < BINDINGS && bindings[i].key != key)
     ++i;
-  if (i == BINDINGS || (bindings[i].action == FIRE && repeat) || c->paused)
+  if (i == BINDINGS || (bindings[i].no_repeat && repeat) || c->paused)
     return MT_SUCCESS;
   if (c->count == CAPACITY)
     return MT_ERROR_OUT_OF_MEMORY;
@@ -69,6 +76,18 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
       dirty = true;
       if (action == FIRE)
         launch(game);
+      else if (action == MENU)
+        toggle_menu(game);
+      else if (action == RESET)
+        reset_mission(game);
+      else if (action == FILTER)
+        cycle_speed_filter(game);
+      else if (action == M1)
+        select_mission(game, 0);
+      else if (action == M2)
+        select_mission(game, 1);
+      else if (action == M3)
+        select_mission(game, 2);
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));

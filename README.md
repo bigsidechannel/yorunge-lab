@@ -15,7 +15,9 @@ Yörünge Lab, geliştirmeye başladığımız **mathot** motorunun ilk oyunu.
 Kapsülü üç görevde yeşil iniş bölgesine indir. Turuncu engelin üstünden geçmen gerekir.
 Sol ve sağ oklar açıyı (20–70°), yukarı ve aşağı oklar hızı (8–13 m/s) değiştirir.
 Boşluk veya Enter ile fırlat. İsabetten sonra aynı tuşla ilerle ya da oklarla
-aynı görevde deneye devam et. Esc ile çık.
+aynı görevde deneye devam et. **M** ile ana menüyü aç/kapat, **1 / 2 / 3** ile
+üç görevden birini temiz kayıtla seç, **R** ile mevcut görevi sıfırla, **F** ile
+deney kaydında sabit hız filtresini değiştir. Esc ile çık.
 
 ## Matematik deneyi
 

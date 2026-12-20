@@ -12,6 +12,8 @@ int main(void) {
   Game g = game_start();
   adjust(&g, 10, 0);
   CHECK(fabs(range(&g) - 10) < 1e-9 && fabs(altitude(&g, 5) - 2.5) < 1e-9);
+  CHECK(tangent_angle(&g, 0) > 0 && fabs(tangent_angle(&g, 5)) < 1e-9 &&
+        tangent_angle(&g, 10) < 0);
   launch(&g);
   advance(&g, .1);
   adjust(&g, 1, 1);
@@ -46,4 +48,43 @@ int main(void) {
   CHECK(g.state == COMPLETE);
   launch(&g);
   CHECK(g.state == AIM && !g.level && !g.count);
+
+  /* #1: 10 m/s hizda 35 ve 55 derece esit menzili ve sabit hiz filtresi */
+  g = game_start();
+  double r35 = range(&g);
+  launch(&g);
+  advance(&g, 10);
+  double err35 = g.trials[0].error;
+  adjust(&g, 20, 0); /* 55 derece, 10 m/s */
+  double r55 = range(&g);
+  CHECK(fabs(r35 - r55) < 1e-9);
+  launch(&g);
+  advance(&g, 10);
+  adjust(&g, 0, 2); /* 12 m/s */
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.count == 3);
+  set_speed_filter(&g, 10);
+  TrialStats st10 = trial_stats(&g);
+  CHECK(st10.count == 2 && fabs(st10.mean_error - err35) < 1e-9);
+  set_speed_filter(&g, 8);
+  TrialStats st8 = trial_stats(&g);
+  CHECK(st8.count == 0 && st8.hits == 0 && st8.mean_error == 0.0);
+  cycle_speed_filter(&g);
+  CHECK(g.filter_speed == 9);
+
+  /* #2: Ana menu, dogrudan gorev secimi (temiz kayit) ve yeniden oynama */
+  toggle_menu(&g);
+  CHECK(g.menu);
+  adjust(&g, 1, 0);
+  CHECK(g.level == 1);
+  launch(&g);
+  CHECK(!g.menu && g.level == 1 && g.count == 0 && g.state == AIM);
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.count == 1);
+  reset_mission(&g);
+  CHECK(g.level == 1 && g.count == 0 && g.state == AIM);
+  select_mission(&g, 2);
+  CHECK(g.level == 2 && g.count == 0 && g.state == AIM);
 }

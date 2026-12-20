@@ -20,6 +20,30 @@ static void key(Game *g, SDL_Keycode code, bool repeat) {
     if (!repeat)
       launch(g);
     break;
+  case SDLK_M:
+    if (!repeat)
+      toggle_menu(g);
+    break;
+  case SDLK_R:
+    if (!repeat)
+      reset_mission(g);
+    break;
+  case SDLK_F:
+    if (!repeat)
+      cycle_speed_filter(g);
+    break;
+  case SDLK_1:
+    if (!repeat)
+      select_mission(g, 0);
+    break;
+  case SDLK_2:
+    if (!repeat)
+      select_mission(g, 1);
+    break;
+  case SDLK_3:
+    if (!repeat)
+      select_mission(g, 2);
+    break;
   }
 }
 

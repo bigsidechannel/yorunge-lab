@@ -17,6 +17,10 @@ static void color(cairo_t *c, int rgb) {
   cairo_set_source_rgb(c, (rgb >> 16) / 255., ((rgb >> 8) & 255) / 255.,
                        (rgb & 255) / 255.);
 }
+static void color_a(cairo_t *c, int rgb, double alpha) {
+  cairo_set_source_rgba(c, (rgb >> 16) / 255., ((rgb >> 8) & 255) / 255.,
+                        (rgb & 255) / 255., alpha);
+}
 static void box(cairo_t *c, double x, double y, double w, double h, int col) {
   color(c, col);
   cairo_rectangle(c, x, y, w, h);
@@ -45,8 +49,74 @@ static void label(cairo_t *c, double x, double y, int size, int col,
 }
 static double X(double x) { return 82 + 40 * x; }
 static double Y(double y) { return 484 - 40 * y; }
+static void draw_capsule(cairo_t *c, const Game *g, double px, double py) {
+  double theta = tangent_angle(g, g->x);
+  if (g->state == FLIGHT) {
+    /* Parabol arkasinda kisa itici parcacik izi */
+    for (int i = 1; i <= 5; i++) {
+      double bx = g->x - 0.14 * i;
+      if (bx < 0)
+        break;
+      double bpx = X(bx), bpy = Y(altitude(g, bx));
+      color_a(c, i <= 2 ? amber : blue, 0.55 - 0.09 * i);
+      cairo_arc(c, bpx, bpy, 4.2 - 0.5 * i, 0, 6.284);
+      cairo_fill(c);
+    }
+  } else if (g->state == HIT || g->state == BLOCKED || g->state == MISS) {
+    /* Temas aninda kisa kivilcim halkasi */
+    int spark = g->state == HIT ? mint : g->state == BLOCKED ? amber : blue;
+    color_a(c, spark, 0.45);
+    cairo_set_line_width(c, 2.0);
+    cairo_arc(c, px, py, 16, 0, 6.284);
+    cairo_stroke(c);
+  }
+  cairo_save(c);
+  cairo_translate(c, px, py);
+  cairo_rotate(c, -theta);
+  if (g->state == FLIGHT) {
+    color(c, amber);
+    cairo_move_to(c, -11, -3.5);
+    cairo_line_to(c, -20, 0);
+    cairo_line_to(c, -11, 3.5);
+    cairo_close_path(c);
+    cairo_fill(c);
+  }
+  /* Kuyruk kanatlari */
+  color(c, blue);
+  cairo_move_to(c, -10, -4);
+  cairo_line_to(c, -14, -9);
+  cairo_line_to(c, -5, -5);
+  cairo_close_path(c);
+  cairo_fill(c);
+  cairo_move_to(c, -10, 4);
+  cairo_line_to(c, -14, 9);
+  cairo_line_to(c, -5, 5);
+  cairo_close_path(c);
+  cairo_fill(c);
+  /* Kapsul govdesi ve burun konisi */
+  color(c, ink);
+  cairo_move_to(c, 13, 0);
+  cairo_line_to(c, 4, -5.5);
+  cairo_line_to(c, -10, -5);
+  cairo_line_to(c, -10, 5);
+  cairo_line_to(c, 4, 5.5);
+  cairo_close_path(c);
+  cairo_fill(c);
+  /* Kokpit penceresi */
+  dot(c, 2, 0, 2.8, bg);
+  dot(c, 2.5, 0, 1.6, mint);
+  cairo_restore(c);
+}
 static void plot(cairo_t *c, const Game *g, const Mission *m) {
   box(c, 32, 94, 812, 448, panel);
+  /* Yumusak uzay gezegeni ve yorunge halkasi (eksen/hedef/denklemi ortmez) */
+  color_a(c, blue, 0.08);
+  cairo_arc(c, 710, 210, 56, 0, 6.284);
+  cairo_fill(c);
+  color_a(c, mint, 0.10);
+  cairo_set_line_width(c, 1.5);
+  cairo_arc(c, 710, 210, 74, -0.5, 2.6);
+  cairo_stroke(c);
   for (int i = 0; i <= 18; i++) {
     box(c, X(i), 124, 1, 360, grid);
     if (i % 2 == 0)
@@ -60,8 +130,8 @@ static void plot(cairo_t *c, const Game *g, const Mission *m) {
   label(c, 48, 119, 13, dim, "y (m)");
   label(c, 771, 530, 13, dim, "x (m)");
   for (int i = 1; i < 72; i++)
-    dot(c, 86 + (i * 137) % 707, 128 + (i * 71) % 323, i % 3 == 0 ? 1.2 : .7,
-        0x506788);
+    dot(c, 86 + (i * 137) % 707, 128 + (i * 71) % 323, i % 3 == 0 ? 1.3 : .7,
+        i % 5 == 0 ? 0x6f89b0 : 0x506788);
   box(c, 82, 484, 720, 2, dim);
   double tx = X(m->target);
   box(c, tx - 40 * m->radius, 480, 80 * m->radius, 9, mint);
@@ -90,21 +160,25 @@ static void plot(cairo_t *c, const Game *g, const Mission *m) {
   }
   cairo_stroke(c);
   double px = X(g->x), py = Y(altitude(g, g->x));
-  dot(c, px, py, 11, bg);
-  dot(c, px, py, 8, ink);
-  dot(c, px, py, 4, blue);
+  draw_capsule(c, g, px, py);
   label(c, 103, 152, 20, ink, "y = %.4f x² + %.3f x", curvature(g), slope(g));
 }
 static void stats(cairo_t *c, const Game *g) {
   box(c, 32, 562, 1136, 166, panel);
-  label(c, 56, 598, 20, ink, "Deney kaydı");
-  int hits = 0;
-  double sum = 0;
+  label(c, 56, 594, 20, ink, "Deney kaydı");
+  if (g->filter_speed == 0)
+    label(c, 214, 594, 14, blue, "Filtre: Tüm hızlar (F)");
+  else
+    label(c, 214, 594, 14, mint, "Filtre: %d m/s (F)", g->filter_speed);
+  TrialStats st = trial_stats(g);
+  int slot = 0;
   for (int i = 0; i < g->count; i++) {
     Trial t = g->trials[i];
-    sum += t.error;
-    hits += t.result == HIT;
-    double h = fmax(3, t.error * 4.5), x = 426 + i * 61;
+    if (g->filter_speed != 0 && t.speed != g->filter_speed)
+      continue;
+    double h = fmax(3, fmin(70, t.error * 4.5));
+    double x = 426 + slot * 61;
+    slot++;
     box(c, x, 674 - h, 36, h,
         t.result == HIT       ? mint
         : t.result == BLOCKED ? amber
@@ -112,12 +186,46 @@ static void stats(cairo_t *c, const Game *g) {
     label(c, x, 666 - h, 13, ink, "%.2f", t.error);
     label(c, x, 702, 12, dim, "%d°/%d", t.angle, t.speed);
   }
-  label(c, 56, 630, 15, dim, "Son %d atış   /   %d isabet", g->count, hits);
-  if (g->count)
-    label(c, 56, 664, 17, ink, "Ortalama yatay hata: %.2f m", sum / g->count);
+  label(c, 56, 628, 15, dim, "Örneklem: %d atış   /   %d isabet", st.count,
+        st.hits);
+  if (st.count > 0)
+    label(c, 56, 662, 17, ink, "Ortalama mutlak hata: %.2f m", st.mean_error);
+  else
+    label(c, 56, 662, 15, amber,
+          g->filter_speed == 0 ? "Henüz deney atışı yapılmadı."
+                               : "Seçilen %d m/s hızında atış yok.",
+          g->filter_speed);
   label(c, 56, 702, 14, dim, "Sütun: hata (m)    Alt etiket: açı / hız");
-  if (!g->count)
-    label(c, 438, 652, 17, dim, "İlk atıştan sonra sonuçlar burada görünecek.");
+  if (st.count == 0)
+    label(c, 438, 652, 17, dim,
+          g->filter_speed == 0
+              ? "İlk atıştan sonra sonuçlar burada görünecek."
+              : "F ile filtreyi değiştir veya bu hızda yeni atış yap.");
+}
+static void draw_menu(cairo_t *c, const Game *g) {
+  box(c, 32, 94, 1136, 634, panel);
+  label(c, 76, 156, 26, ink, "Ana Menü — Görev Seçimi");
+  label(c, 76, 190, 15, dim,
+        "1 / 2 / 3 veya ok tuşlarıyla görev seç, Boşluk / Enter ile başlat. "
+        "M ile oyuna dön.");
+  for (int i = 0; i < LEVELS; i++) {
+    const Mission *m = &missions[i];
+    double y = 232 + i * 132;
+    bool sel = (i == g->level);
+    box(c, 76, y, 1048, 108, sel ? 0x1a2d4d : bg);
+    if (sel)
+      box(c, 76, y, 8, 108, mint);
+    label(c, 106, y + 44, 22, sel ? mint : ink, "%d. %s", i + 1, m->name);
+    if (m->wall > 0)
+      label(c, 106, y + 78, 15, dim,
+            "Hedef: %.0f ± %.2f m   |   Engel: x = %.0f m, yükseklik %.1f m",
+            m->target, m->radius, m->wall, m->height);
+    else
+      label(c, 106, y + 78, 15, dim, "Hedef: %.0f ± %.2f m   |   Engelsiz ova",
+            m->target, m->radius);
+    label(c, 920, y + 60, 15, sel ? mint : dim,
+          sel ? "Seçili (Enter)" : "[%d] Aç", i + 1);
+  }
 }
 static void draw(cairo_t *c, const Game *g) {
   const Mission *m = &missions[g->level];
@@ -126,9 +234,13 @@ static void draw(cairo_t *c, const Game *g) {
   dot(c, 56, 45, 12, bg);
   dot(c, 62, 38, 4, blue);
   label(c, 84, 58, 28, ink, "Yörünge Lab");
-  label(c, 610, 55, 16, dim, "GÖREV  0%d / 03", g->level + 1);
-  label(c, 773, 55, 21, ink, "%s", m->name);
-  label(c, 1084, 54, 14, dim, "Esc  Çıkış");
+  label(c, 500, 55, 16, dim, "GÖREV  0%d / 03", g->level + 1);
+  label(c, 650, 55, 21, ink, "%s", m->name);
+  label(c, 864, 54, 14, dim, "M Menü  ·  R Sıfırla  ·  Esc Çıkış");
+  if (g->menu) {
+    draw_menu(c, g);
+    return;
+  }
   plot(c, g, m);
   stats(c, g);
   box(c, 864, 94, 304, 448, panel);

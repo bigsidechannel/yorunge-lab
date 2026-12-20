@@ -11,7 +11,7 @@ jobs:
     container: fedora:44
     steps:
       - run: dnf install -y git python3 gcc cmake ninja-build SDL3-devel vulkan-loader-devel mesa-vulkan-drivers cairo-devel pkgconf-pkg-config dejavu-sans-fonts
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Sabit motor commit'ini doğrula

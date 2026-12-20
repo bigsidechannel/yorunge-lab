@@ -2,6 +2,14 @@
 
 ## Yayımlanmamış
 
+## 0.2.0 — 2026-12-20
+
+Oyuncu özelliklerini ve görsel sunumu genişleten sürüm (`#1`, `#2`, `#3`, `#4`):
+
+- **#1 Sabit hız karşılaştırması**: Deney ekranına hız filtresi (**F** tuşu) eklendi. Örneklem büyüklüğü ve ortalama mutlak yatay hata yalnızca seçilen hızdaki atışlardan hesaplanır; boş küme açıkça bildirilir. `10 m/s` ile `35°` ve `55°` simetrik menzil eşitliği `tests/game_test.c` içinde doğrulandı.
+- **#2 Ana menü ve görev seçimi**: **M** ile açılan ana menü, **1 / 2 / 3** ile doğrudan temiz kayıtlı görev seçimi ve **R** ile görevi yeniden başlatma eklendi.
+- **#3 Kapsül ve uzay sahnesi**: Parabol teğetine göre yönlenen özgün kapsül çizimi, uçuşta itici alevi/parçacık izi, temas anında kıvılcım halkası ve düşük opaklıklı uzay arka planı eklendi. Fizik kuralları korunur.
+- **#4 CI bakımı**: `.github/workflows/ci.yml` içinde `actions/checkout@v5` sürümüne geçildi.
 - #9 İsteğe bağlı motor bağlantısı mathot 1.0.0 sürümüne taşındı.
   Oyun davranışı korundu. [Doğrulama](docs/DURUM.md).
 

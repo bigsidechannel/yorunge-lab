@@ -1,8 +1,9 @@
 /** @file game.h
- * @brief Atışlar, görev geçişleri ve deney kayıtları.
+ * @brief Atışlar, görev geçişleri, ana menü ve deney kayıtları.
  */
 #ifndef GAME_H
 #define GAME_H
+#include <stdbool.h>
 enum { LEVELS = 3, HISTORY = 12 };
 typedef struct {
   const char *name;
@@ -16,11 +17,18 @@ typedef struct {
   State result;
 } Trial;
 typedef struct {
+  int count;
+  int hits;
+  double mean_error;
+} TrialStats;
+typedef struct {
   int level, angle, speed;
   State state;
   double x;
   Trial trials[HISTORY];
   int count;
+  bool menu;
+  int filter_speed;
 } Game;
 /** @brief İlk görevi 35 derece, 10 m/s ve boş geçmişle oluşturur.
  */
@@ -31,7 +39,7 @@ Game game_start(void);
  * @param speed Hız farkı. Son hız 8–13 m/s aralığında tutulur.
  */
 void adjust(Game *g, int angle, int speed);
-/** @brief Atışı başlatır, isabette ilerler, oyun sonunda yeniden başlatır. Uçuşta etkisizdir.
+/** @brief Atışı başlatır, isabette ilerler, menüde seçili görevi açar.
  */
 void launch(Game *g);
 /** @brief Uçuşu ilerletir ve ilk temas sonucunu bir kez kaydeder.
@@ -39,6 +47,24 @@ void launch(Game *g);
  * @param seconds Geçen süre (s), negatif olmamalıdır.
  */
 void advance(Game *g, double seconds);
+/** @brief Ana menüyü açar veya kapatır. Uçuş sırasında etkisizdir.
+ */
+void toggle_menu(Game *g);
+/** @brief Belirtilen görevi (0..LEVELS-1) temiz deney kaydıyla başlatır.
+ */
+void select_mission(Game *g, int level);
+/** @brief Mevcut görevi temiz deney kaydıyla yeniden başlatır.
+ */
+void reset_mission(Game *g);
+/** @brief Deney filtresini 0 (tüm hızlar) veya 8..13 m/s olarak ayarlar.
+ */
+void set_speed_filter(Game *g, int speed);
+/** @brief Deney filtresini sırayla tüm hızlar ve 8..13 m/s arasında döndürür.
+ */
+void cycle_speed_filter(Game *g);
+/** @brief Etkin hız filtresine uyan atışların örneklem ve ortalama hatasını döndürür.
+ */
+TrialStats trial_stats(const Game *g);
 /** @brief Başlangıç eğimini döndürür. Birimsizdir.
  */
 double slope(const Game *g);
@@ -48,6 +74,9 @@ double curvature(const Game *g);
 /** @brief Yatay x uzaklığındaki teorik yüksekliği döndürür. İki değer de metre cinsindendir.
  */
 double altitude(const Game *g, double x);
+/** @brief Yatay x konumundaki parabol teğet açısını radyan cinsinden döndürür.
+ */
+double tangent_angle(const Game *g, double x);
 /** @brief Engelsiz uçuşun yatay menzilini metre cinsinden döndürür.
  */
 double range(const Game *g);
