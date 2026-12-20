@@ -1,11 +1,11 @@
 # Yörünge Lab · 20 Aralık 2026
 
 [Karar 014](KARARLAR.md#014) ile motor entegrasyonu başladı.
-[Oyun v1.1.0](https://github.com/bigsidechannel/yorunge-lab/releases/tag/v1.1.0)
-(`mathot v1.21.0` geçişi, Dünya/Mars/Ay yerçekimi, rüzgar, son atış tekrarı,
-CSV dışa aktarım ve Linux son kullanıcı paketleyici) tamamlandı; motor
-sürümleri bağımsızdır. Üç görev, analitik uçuş, engeller ve son 12 atışın
-grafiği korunur. [Açık tasarım soruları](TASLAK.md) duruyor.
+[Oyun v1.2.0](https://github.com/bigsidechannel/yorunge-lab/releases/tag/v1.2.0)
+(`mathot v1.31.0` geçişi ve parabol tepe noktası / uçuş süresi analitiği
+`game_parabola_analytics`) tamamlandı; motor sürümleri bağımsızdır. Üç görev,
+analitik uçuş, engeller, Dünya/Mars/Ay yerçekimi, rüzgar, son atış tekrarı,
+CSV dışa aktarım ve son 12 atışın grafiği korunur. [Açık tasarım soruları](TASLAK.md) duruyor.
 
 ## İlk bağlantı
 

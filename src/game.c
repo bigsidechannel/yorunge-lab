@@ -41,6 +41,20 @@ double tangent_angle(const Game *g, double x) {
   return atan(slope(g) + 2.0 * curvature(g) * x);
 }
 double range(const Game *g) { return -slope(g) / curvature(g); }
+ParabolaAnalytics game_parabola_analytics(const Game *g) {
+  double gv = gravity_value(g);
+  double v_y = vy(g);
+  double v_x = vx(g);
+  double t_peak = v_y / gv;
+  double y_peak = (v_y * v_y) / (2.0 * gv);
+  return (ParabolaAnalytics){
+      .t_peak = t_peak,
+      .t_flight = 2.0 * t_peak,
+      .x_peak = v_x * t_peak,
+      .y_peak = y_peak,
+      .range_x = range(g),
+  };
+}
 double stop_x(const Game *g) {
   const Mission *m = &missions[g->level];
   if (m->wall > 0 && range(g) > m->wall && altitude(g, m->wall) <= m->height)

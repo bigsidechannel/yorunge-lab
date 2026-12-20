@@ -2,6 +2,18 @@
 
 ## Yayımlanmamış
 
+## 1.2.0 — 2026-12-20
+
+Parabol tepe noktası / uçuş süresi analitiği ve `mathot v1.31.0` motor geçişi:
+
+- **Parabol analitik özeti (`game_parabola_analytics`)**: Seçili açı, hız,
+  yerçekimi (Dünya/Mars/Ay) ve rüzgar için tepe noktası `(x_peak, y_peak)`,
+  tepeye ulaşma süresi `t_peak`, toplam uçuş süresi `t_flight` ve yatay menzil
+  `range_x` analitik olarak hesaplanır ve `tests/game_test.c` ile doğrulanır.
+- **Motor geçişi**: `external/mathot` alt modülü `v1.31.0` (`4eb71b6`)
+  sürümüne yükseltildi (`tween.h`, `noise.h`, `physics2_ext.h`, `spatial2.h`,
+  `spline.h`, `events.h` dahil).
+
 ## 1.1.0 — 2026-12-20
 
 Yerçekimi/rüzgar laboratuvarı, atış tekrarı, CSV dışa aktarım ve `mathot v1.21.0` geçişi:

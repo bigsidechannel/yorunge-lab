@@ -119,6 +119,18 @@ double tangent_angle(const Game *g, double x);
 /** @brief Engelsiz uçuşun yatay menzilini metre cinsinden döndürür.
  */
 double range(const Game *g);
+/** @brief Parabolün analitik tepe noktası ve uçuş süresi özeti. */
+typedef struct {
+  double t_peak;   /**< Tepe noktasına ulaşma süresi (saniye). */
+  double t_flight; /**< Toplam engelsiz uçuş süresi (saniye). */
+  double x_peak;   /**< Tepe noktasının yatay konumu (metre). */
+  double y_peak;   /**< Tepe noktasının maksimum yüksekliği (metre). */
+  double range_x;  /**< Toplam engelsiz yatay menzil (metre). */
+} ParabolaAnalytics;
+/** @brief Seçili açı, hız, yerçekimi ve rüzgar için parabol analitiğini
+ * hesaplar.
+ */
+ParabolaAnalytics game_parabola_analytics(const Game *g);
 /** @brief Engel veya zeminle ilk temasın yatay konumunu metre cinsinden
  * döndürür.
  */

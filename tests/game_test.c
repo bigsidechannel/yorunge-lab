@@ -134,4 +134,16 @@ int main(void) {
   CHECK(fgets(hdr, sizeof hdr, cf) != NULL);
   fclose(cf);
   remove(csv_path);
+
+  /* v1.2.0: Parabol analitigi (tepe noktasi ve ucus suresi) */
+  g = game_start();
+  adjust(&g, 10, 0); /* 45 derece, 10 m/s, Dunya g=10, ruzgar=0 */
+  ParabolaAnalytics pa = game_parabola_analytics(&g);
+  CHECK(fabs(pa.x_peak - 5.0) < 1e-6 && fabs(pa.y_peak - 2.5) < 1e-6 &&
+        fabs(pa.range_x - 10.0) < 1e-6 &&
+        fabs(pa.t_flight - 2.0 * pa.t_peak) < 1e-9);
+  CHECK(fabs(altitude(&g, pa.x_peak) - pa.y_peak) < 1e-6);
+  cycle_gravity(&g); /* Mars g=3.71 -> tepe yuksekligi artmali */
+  ParabolaAnalytics pa_mars = game_parabola_analytics(&g);
+  CHECK(pa_mars.y_peak > pa.y_peak * 2.5 && pa_mars.t_flight > pa.t_flight * 2.5);
 }
