@@ -37,7 +37,25 @@ const Mission missions[LEVELS] = {
      38.0, 0.60},
 };
 
+static Mission default_sandbox_mission(void) {
+  return (Mission){.name = "Özel Görev",
+                   .name_en = "Custom Mission",
+                   .target = 13.5,
+                   .radius = 0.50,
+                   .wall = 5.4,
+                   .height = 1.9,
+                   .star_count = 2,
+                   .star_x = {4.2, 9.2, 0.0},
+                   .star_y = {2.3, 2.5, 0.0},
+                   .well_x = 8.4,
+                   .well_y = 4.6,
+                   .well_mu = 12.0,
+                   .well_radius = 0.65};
+}
+
 const Mission *active_mission(const Game *g) {
+  if (g->sandbox_mode)
+    return &g->sandbox_mission;
   return (g->endless_mode || g->daily_mode) ? &g->custom_mission
                                             : &missions[g->level];
 }
@@ -68,7 +86,10 @@ Game game_start(void) {
             .gravity_mode = missions[0].default_gravity,
             .wind_level = missions[0].default_wind,
             .bounce_scale = 1.0,
-            .endless_seed = UINT64_C(0x594f52554e474531)};
+            .endless_seed = UINT64_C(0x594f52554e474531),
+            .sandbox_tool = SB_TOOL_AIM,
+            .sandbox_mission = default_sandbox_mission(),
+            .target_light = 1.0};
   for (int i = 0; i < LEVELS; i++)
     g.best_error[i] = -1.0;
   return g;
@@ -396,6 +417,10 @@ static void keep_profile(Game *dst, const Game *src) {
     dst->best_stars[i] = src->best_stars[i];
     dst->best_error[i] = src->best_error[i];
   }
+  dst->sandbox_mission = src->sandbox_mission;
+  dst->sandbox_tool = src->sandbox_tool;
+  dst->sandbox_well_repel = src->sandbox_well_repel;
+  dst->sandbox_dirty = src->sandbox_dirty;
 }
 
 void select_mission(Game *g, int level) {
@@ -407,6 +432,7 @@ void select_mission(Game *g, int level) {
   g->level = level;
   g->endless_mode = false;
   g->daily_mode = false;
+  g->sandbox_mode = false;
   g->gravity_mode = missions[level].default_gravity;
   g->wind_level = missions[level].default_wind;
 }
@@ -486,6 +512,7 @@ bool start_endless(Game *g, uint64_t seed) {
   keep_profile(g, &prev);
   g->endless_mode = true;
   g->daily_mode = false;
+  g->sandbox_mode = false;
   g->endless_streak = streak;
   if (seed != 0)
     g->endless_seed = seed;
@@ -517,6 +544,7 @@ bool start_daily(Game *g, uint32_t yyyymmdd) {
   }
   g->daily_mode = true;
   g->endless_mode = false;
+  g->sandbox_mode = false;
   uint64_t seed =
       ((uint64_t)date * UINT64_C(0x9e3779b97f4a7c15)) ^ UINT64_C(0xda11cafe);
   generate_procedural_mission(g, &seed, "Günlük Görev", "Daily Challenge",
@@ -524,7 +552,245 @@ bool start_daily(Game *g, uint32_t yyyymmdd) {
   return true;
 }
 
+bool start_sandbox(Game *g) {
+  if (!g)
+    return false;
+  Game prev = *g;
+  *g = game_start();
+  keep_profile(g, &prev);
+  g->sandbox_mode = true;
+  g->endless_mode = false;
+  g->daily_mode = false;
+  g->menu = false;
+  g->sandbox_notice = 0;
+  if (g->sandbox_mission.target < 4.0 || g->sandbox_mission.target > 16.5)
+    g->sandbox_mission = default_sandbox_mission();
+  g->sandbox_mission.name = "Özel Görev";
+  g->sandbox_mission.name_en = "Custom Mission";
+  g->gravity_mode = g->sandbox_mission.default_gravity;
+  g->wind_level = g->sandbox_mission.default_wind;
+  return true;
+}
+
+void sandbox_reset_default(Game *g) {
+  if (!g)
+    return;
+  g->sandbox_mission = default_sandbox_mission();
+  g->sandbox_well_repel = false;
+  g->sandbox_dirty = true;
+  g->sandbox_notice = 3;
+  g->gravity_mode = g->sandbox_mission.default_gravity;
+  g->wind_level = g->sandbox_mission.default_wind;
+  reset_shot_state(g);
+}
+
+void sandbox_set_tool(Game *g, int tool) {
+  if (!g)
+    return;
+  if (tool >= SB_TOOL_TARGET && tool <= SB_TOOL_AIM)
+    g->sandbox_tool = tool;
+}
+
+void sandbox_toggle_well_sign(Game *g) {
+  if (!g || !g->sandbox_mode || g->state == FLIGHT)
+    return;
+  Mission *m = &g->sandbox_mission;
+  if (m->well_mu > 0.0) {
+    m->well_mu = -10.0;
+    g->sandbox_well_repel = true;
+  } else if (m->well_mu < 0.0) {
+    m->well_mu = 0.0;
+    g->sandbox_well_repel = false;
+  } else {
+    if (m->well_x < 3.0) {
+      m->well_x = 8.4;
+      m->well_y = 4.6;
+    }
+    m->well_mu = 12.0;
+    m->well_radius = 0.65;
+    g->sandbox_well_repel = false;
+  }
+  g->sandbox_dirty = true;
+  g->sandbox_notice = 0;
+  reset_shot_state(g);
+}
+
+void sandbox_clear_obstacles(Game *g) {
+  if (!g || !g->sandbox_mode || g->state == FLIGHT)
+    return;
+  Mission *m = &g->sandbox_mission;
+  m->wall = 0.0;
+  m->height = 0.0;
+  m->gate_x = 0.0;
+  m->gate_lo = 0.0;
+  m->gate_hi = 0.0;
+  m->gate_amp = 0.0;
+  m->pad_x = 0.0;
+  m->pad_r = 0.0;
+  m->well_mu = 0.0;
+  m->star_count = 0;
+  for (int i = 0; i < MAX_STARS; ++i) {
+    m->star_x[i] = 0.0;
+    m->star_y[i] = 0.0;
+  }
+  g->sandbox_dirty = true;
+  g->sandbox_notice = 0;
+  reset_shot_state(g);
+}
+
+static double clamp_round1(double v, double lo, double hi) {
+  double c = fmin(hi, fmax(lo, v));
+  return round(c * 10.0) / 10.0;
+}
+
+bool sandbox_apply_screen(Game *g, double px, double py) {
+  if (!g || !g->sandbox_mode || g->menu || g->state == FLIGHT)
+    return false;
+  if (px < 82.0 || px > 802.0 || py < 124.0 || py > 484.0)
+    return false;
+  if (g->sandbox_tool == SB_TOOL_AIM)
+    return aim_from_screen(g, px, py);
+  double wx = (px - 82.0) / 40.0;
+  double wy = (484.0 - py) / 40.0;
+  Mission *m = &g->sandbox_mission;
+  switch (g->sandbox_tool) {
+  case SB_TOOL_TARGET:
+    m->target = clamp_round1(wx, 4.0, 16.5);
+    m->radius = 0.50;
+    break;
+  case SB_TOOL_WELL:
+    m->well_x = clamp_round1(wx, 3.5, 15.5);
+    m->well_y = clamp_round1(wy, 1.5, 7.6);
+    m->well_mu = g->sandbox_well_repel ? -10.0 : 12.0;
+    m->well_radius = 0.65;
+    break;
+  case SB_TOOL_WALL:
+    m->wall = clamp_round1(wx, 2.5, 15.0);
+    m->height = clamp_round1(wy, 0.8, 6.2);
+    m->gate_x = 0.0;
+    break;
+  case SB_TOOL_PAD:
+    m->pad_x = clamp_round1(wx, 3.0, 13.0);
+    m->pad_r = 0.75;
+    break;
+  case SB_TOOL_STAR: {
+    double sx = clamp_round1(wx, 2.0, 16.5);
+    double sy = clamp_round1(wy, 0.7, 7.8);
+    if (m->star_count < MAX_STARS) {
+      int idx = m->star_count++;
+      m->star_x[idx] = sx;
+      m->star_y[idx] = sy;
+    } else {
+      m->star_x[0] = m->star_x[1];
+      m->star_y[0] = m->star_y[1];
+      m->star_x[1] = m->star_x[2];
+      m->star_y[1] = m->star_y[2];
+      m->star_x[2] = sx;
+      m->star_y[2] = sy;
+    }
+    break;
+  }
+  default:
+    return false;
+  }
+  m->default_gravity = g->gravity_mode;
+  m->default_wind = g->wind_level;
+  g->sandbox_dirty = true;
+  g->sandbox_notice = 0;
+  reset_shot_state(g);
+  return true;
+}
+
+int sandbox_hit_toolbar(double px, double py) {
+  // Satır 1: 6 araç düğmesi (56 + i*182, 608, 172, 34)
+  if (py >= 608.0 && py <= 642.0) {
+    for (int i = 0; i < 6; ++i) {
+      double x = 56.0 + i * 182.0;
+      if (px >= x && px <= x + 172.0)
+        return i;
+    }
+  }
+  // Satır 2: 5 işlem düğmesi (56 + j*218, 654, 208, 34)
+  if (py >= 654.0 && py <= 688.0) {
+    for (int j = 0; j < 5; ++j) {
+      double x = 56.0 + j * 218.0;
+      if (px >= x && px <= x + 208.0)
+        return 6 + j;
+    }
+  }
+  return -1;
+}
+
+bool game_save_sandbox_text(const Game *g, const char *path) {
+  if (!g || !path || !path[0])
+    return false;
+  FILE *f = fopen(path, "w");
+  if (!f)
+    return false;
+  const Mission *m = &g->sandbox_mission;
+  bool ok =
+      fprintf(f,
+              "YLW1 %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f "
+              "%.2f %.2f %.2f %.2f %d %.2f %.2f %.2f %.2f %.2f %.2f %d %d\n",
+              m->target, m->radius, m->wall, m->height, m->gate_x, m->gate_lo,
+              m->gate_hi, m->gate_amp, m->pad_x, m->pad_r, m->target_amp,
+              m->well_x, m->well_y, m->well_mu, m->well_radius, m->star_count,
+              m->star_x[0], m->star_y[0], m->star_x[1], m->star_y[1],
+              m->star_x[2], m->star_y[2], g->gravity_mode, g->wind_level) > 0;
+  return fclose(f) == 0 && ok;
+}
+
+bool game_load_sandbox_text(Game *g, const char *path) {
+  if (!g || !path || !path[0])
+    return false;
+  FILE *f = fopen(path, "r");
+  if (!f)
+    return false;
+  char line[512];
+  if (!fgets(line, sizeof line, f)) {
+    fclose(f);
+    return false;
+  }
+  fclose(f);
+  Mission m = default_sandbox_mission();
+  int sc = 0, gm = 0, wl = 0;
+  if (sscanf(line,
+             "YLW1 %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf "
+             "%lf %d %lf %lf %lf %lf %lf %lf %d %d",
+             &m.target, &m.radius, &m.wall, &m.height, &m.gate_x, &m.gate_lo,
+             &m.gate_hi, &m.gate_amp, &m.pad_x, &m.pad_r, &m.target_amp,
+             &m.well_x, &m.well_y, &m.well_mu, &m.well_radius, &sc,
+             &m.star_x[0], &m.star_y[0], &m.star_x[1], &m.star_y[1],
+             &m.star_x[2], &m.star_y[2], &gm, &wl) != 24)
+    return false;
+  if (m.target < 4.0 || m.target > 16.5 || m.radius < 0.2 || m.radius > 1.5 ||
+      sc < 0 || sc > MAX_STARS || gm < 0 || gm > 2 || wl < -1 || wl > 1)
+    return false;
+  m.star_count = sc;
+  m.default_gravity = gm;
+  m.default_wind = wl;
+  m.name = "Özel Görev";
+  m.name_en = "Custom Mission";
+  g->sandbox_mission = m;
+  g->sandbox_well_repel = m.well_mu < 0.0;
+  g->gravity_mode = gm;
+  g->wind_level = wl;
+  g->sandbox_dirty = false;
+  g->sandbox_notice = 2;
+  reset_shot_state(g);
+  return true;
+}
+
 void reset_mission(Game *g) {
+  if (g->sandbox_mode) {
+    Game prev = *g;
+    *g = game_start();
+    keep_profile(g, &prev);
+    g->sandbox_mode = true;
+    g->gravity_mode = g->sandbox_mission.default_gravity;
+    g->wind_level = g->sandbox_mission.default_wind;
+    return;
+  }
   if (g->endless_mode || g->daily_mode) {
     Mission kept = g->custom_mission;
     bool was_endless = g->endless_mode;
@@ -568,12 +834,15 @@ bool aim_from_screen(Game *g, double px, double py) {
 }
 
 int menu_hit_mission(double px, double py) {
-  // Sonsuz mod düğmesi (620, 118, 248, 38)
-  if (px >= 620.0 && px <= 868.0 && py >= 118.0 && py <= 156.0)
+  // Sonsuz mod düğmesi (520, 118, 196, 38)
+  if (px >= 520.0 && px <= 716.0 && py >= 118.0 && py <= 156.0)
     return LEVELS;
-  // Günlük meydan okuma düğmesi (882, 118, 248, 38)
-  if (px >= 882.0 && px <= 1130.0 && py >= 118.0 && py <= 156.0)
+  // Günlük meydan okuma düğmesi (726, 118, 196, 38)
+  if (px >= 726.0 && px <= 922.0 && py >= 118.0 && py <= 156.0)
     return LEVELS + 1;
+  // Görev Atölyesi düğmesi (932, 118, 198, 38)
+  if (px >= 932.0 && px <= 1130.0 && py >= 118.0 && py <= 156.0)
+    return LEVELS + 2;
   // 3 sütun x 4 satır (12 görev kartı)
   for (int i = 0; i < LEVELS; i++) {
     int col = i % 3;
@@ -861,6 +1130,10 @@ void launch(Game *g) {
       reset_mission(g);
       return;
     }
+    if (g->sandbox_mode) {
+      reset_shot_state(g);
+      return;
+    }
     if (g->level == LEVELS - 1) {
       g->state = COMPLETE;
       return;
@@ -952,8 +1225,14 @@ static void finish_shot(Game *g, double final_x, double final_y, bool blocked) {
                            (g->bounces > 0 ? 75 : 0) +
                            (g->count == 0 ? 50 : 0);
     g->last_shot_score = shot_score;
-    g->total_score += shot_score;
-    if (g->endless_mode) {
+    if (g->sandbox_mode) {
+      // Atölye test atışı kampanya puanını değiştirmez.
+    } else {
+      g->total_score += shot_score;
+    }
+    if (g->sandbox_mode) {
+      // Atölye durumu korunur.
+    } else if (g->endless_mode) {
       g->endless_streak++;
       if (g->endless_streak > g->best_streak)
         g->best_streak = g->endless_streak;

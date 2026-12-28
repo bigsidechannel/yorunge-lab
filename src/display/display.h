@@ -22,6 +22,9 @@ typedef struct {
   MtParticlePool2 *thrust_particles;
   MtParticlePool2 *particles;
   MtCameraRig2 cam_rig;
+  MtTween zoom_tween;
+  float zoom_factor;
+  bool zoom_active;
   MtColor particle_tint;
   uint8_t *pixels;
   unsigned width, height;

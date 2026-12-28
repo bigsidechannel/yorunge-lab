@@ -244,9 +244,15 @@ static void plot(cairo_t *c, const Game *g, const Mission *m, Palette pal) {
     label(c, bx - 22, 472, 11, pal.cyan, "%s", tr(g, "SEKME", "BOUNCE"));
   }
 
-  // Hedef iniş bölgesi
+  // Hedef iniş bölgesi + MtLight2 2B görüş hattı aydınlatma halesi
   double tgt = current_target(g);
   double tx = X(tgt);
+  if (g->target_light > 0.05) {
+    double glow = fmin(1.0, g->target_light);
+    color_a(c, pal.mint, 0.14 * glow);
+    cairo_arc(c, tx, 482.0, 26.0 + 18.0 * glow, 3.14159, 6.28318);
+    cairo_fill(c);
+  }
   box(c, tx - 40 * m->radius, 480, 80 * m->radius, 9, pal.mint);
   box(c, tx, 438, 2, 42, pal.mint);
   box(c, tx, 438, 21, 12, pal.mint);
@@ -371,7 +377,75 @@ static void plot(cairo_t *c, const Game *g, const Mission *m, Palette pal) {
   }
 }
 
+static void draw_sandbox_panel(cairo_t *c, const Game *g, Palette pal) {
+  const Mission *m = active_mission(g);
+  box(c, 32, 562, 1136, 166, pal.panel);
+  label(c, 56, 593, 19, pal.violet, "%s",
+        tr(g, "Görev Atölyesi — Özel Bölüm Editörü",
+           "Mission Workshop — Custom Level Editor"));
+  const char *notice = "";
+  int ncol = pal.mint;
+  if (g->sandbox_notice == 1)
+    notice = tr(g, "Kaydedildi (MtSave)", "Saved (MtSave)");
+  else if (g->sandbox_notice == 2)
+    notice = tr(g, "Yüklendi (MtSave)", "Loaded (MtSave)");
+  else if (g->sandbox_notice == 3)
+    notice = tr(g, "Varsayılan şablon yüklendi", "Default template restored");
+  else if (g->sandbox_notice == 4) {
+    notice = tr(g, "Kayıt bulunamadı veya bozuk", "Save missing or corrupt");
+    ncol = pal.amber;
+  } else if (g->sandbox_dirty) {
+    notice = tr(g, "Kaydedilmemiş değişiklik var", "Unsaved changes");
+    ncol = pal.amber;
+  }
+  if (notice[0])
+    label(c, 456, 593, 14, ncol, "%s", notice);
+  label(c, 856, 593, 13, pal.dim,
+        tr(g, "Görüş ışığı: %.0f%% · Yıldız: %d/3",
+           "Sight light: %.0f%% · Stars: %d/3"),
+        g->target_light * 100.0, m->star_count);
+
+  const char *tool_tr[6] = {"[1] Hedef", "[2] Kuyu",   "[3] Duvar",
+                            "[4] Sekme", "[5] Yıldız", "[6] Nişan/Atış"};
+  const char *tool_en[6] = {"[1] Target", "[2] Well",  "[3] Wall",
+                            "[4] Bounce", "[5] Star",  "[6] Aim/Fire"};
+  for (int i = 0; i < 6; ++i) {
+    double x = 56.0 + i * 182.0;
+    bool sel = g->sandbox_tool == i;
+    box(c, x, 608, 172, 34, sel ? pal.violet : 0x16243d);
+    label(c, x + 14, 630, 14, sel ? pal.bg : pal.ink, "%s",
+          g->english ? tool_en[i] : tool_tr[i]);
+  }
+
+  const char *well_lbl =
+      m->well_mu > 0.0
+          ? tr(g, "[X] Kuyu: Çekim (+)", "[X] Well: Pull (+)")
+      : m->well_mu < 0.0
+          ? tr(g, "[X] Kuyu: İtme (-)", "[X] Well: Push (-)")
+          : tr(g, "[X] Kuyu: Kapalı", "[X] Well: Off");
+  const char *acts[5] = {
+      well_lbl,
+      tr(g, "[Z] Engelleri Temizle", "[Z] Clear Obstacles"),
+      tr(g, "[O] Kaydet", "[O] Save Mission"),
+      tr(g, "[U] Yükle", "[U] Load Mission"),
+      tr(g, "Varsayılan Şablon", "Default Template"),
+  };
+  for (int j = 0; j < 5; ++j) {
+    double x = 56.0 + j * 218.0;
+    box(c, x, 654, 208, 34, 0x132037);
+    label(c, x + 12, 676, 13, j == 0 ? pal.cyan : pal.ink, "%s", acts[j]);
+  }
+  label(c, 56, 713, 13, pal.dim, "%s",
+        tr(g,
+           "Grafiğe tıklayıp nesne yerleştir; [6] veya Boşluk ile test atışı yap; M ile menüye dön.",
+           "Click the plot to place objects; press [6] or Space to test-fire; press M for menu."));
+}
+
 static void stats(cairo_t *c, const Game *g, Palette pal) {
+  if (g->sandbox_mode) {
+    draw_sandbox_panel(c, g, pal);
+    return;
+  }
   box(c, 32, 562, 1136, 166, pal.panel);
   label(c, 56, 594, 20, pal.ink, "%s", tr(g, "Deney kaydı", "Experiment Log"));
   if (g->filter_speed == 0)
@@ -438,17 +512,19 @@ static void draw_menu(cairo_t *c, const Game *g, Palette pal) {
            "Total: %d pts · %d/%d stars · Click or arrows to pick · M Back"),
         g->total_score, total_stars, LEVELS * 3);
 
-  // Sonsuz mod (620, 118, 248, 38) ve Günlük meydan okuma (882, 118, 248, 38)
-  box(c, 620, 118, 248, 38, g->endless_mode ? pal.mint : 0x1a2d4d);
-  label(c, 634, 142, 14, g->endless_mode ? pal.bg : pal.cyan,
-        tr(g, "[N] Sonsuz · Seri: %d", "[N] Endless · Best: %d"),
-        g->best_streak);
-  box(c, 882, 118, 248, 38, g->daily_mode ? pal.mint : 0x1a2d4d);
-  label(c, 896, 142, 14, g->daily_mode ? pal.bg : pal.gold,
+  // Sonsuz (520,118,196,38), Günlük (726,118,196,38), Atölye (932,118,198,38)
+  box(c, 520, 118, 196, 38, g->endless_mode ? pal.mint : 0x1a2d4d);
+  label(c, 532, 142, 13, g->endless_mode ? pal.bg : pal.cyan,
+        tr(g, "[N] Sonsuz · Seri: %d", "[N] Endless · %d"), g->best_streak);
+  box(c, 726, 118, 196, 38, g->daily_mode ? pal.mint : 0x1a2d4d);
+  label(c, 738, 142, 13, g->daily_mode ? pal.bg : pal.gold,
         g->daily_cleared
-            ? tr(g, "[D] Günlük · %d puan", "[D] Daily · %d pts")
+            ? tr(g, "[D] Günlük · %d p", "[D] Daily · %d pts")
             : tr(g, "[D] Günlük Görev", "[D] Daily Challenge"),
         g->daily_best_score);
+  box(c, 932, 118, 198, 38, g->sandbox_mode ? pal.violet : 0x261a44);
+  label(c, 944, 142, 13, g->sandbox_mode ? pal.bg : pal.violet, "%s",
+        tr(g, "[B] Görev Atölyesi", "[B] Mission Workshop"));
 
   // 3 sütun x 4 satır (12 görev kartı)
   for (int i = 0; i < LEVELS; i++) {
@@ -503,7 +579,12 @@ static void draw(cairo_t *c, const Game *g) {
   dot(c, 56, 45, 12, pal.bg);
   dot(c, 62, 38, 4, pal.blue);
   label(c, 84, 58, 28, pal.ink, "%s", tr(g, "Yörünge Lab", "Orbit Lab"));
-  if (g->endless_mode) {
+  if (g->sandbox_mode) {
+    label(c, 322, 55, 15, pal.violet, "%s",
+          tr(g, "ATÖLYE · ÖZEL", "WORKSHOP · CUSTOM"));
+    label(c, 480, 55, 15, pal.ink, "%s",
+          g->english ? m->name_en : m->name);
+  } else if (g->endless_mode) {
     label(c, 322, 55, 15, pal.cyan,
           tr(g, "SONSUZ · SERİ %d", "ENDLESS · STREAK %d"), g->endless_streak);
     label(c, 494, 55, 14, pal.dim, tr(g, "(En iyi: %d)", "(Best: %d)"),
@@ -527,8 +608,8 @@ static void draw(cairo_t *c, const Game *g) {
         tr(g, "%d puan · %d yıldız", "%d pts · %d stars"), g->total_score,
         earned_stars);
   label(c, 804, 55, 13, pal.dim, "%s",
-        tr(g, "M Menü · N Sonsuz · D Günlük · T Kılavuz · Esc",
-           "M Menu · N Endless · D Daily · T Guide · Esc"));
+        tr(g, "M Menü · N Sonsuz · D Günlük · B Atölye · Esc",
+           "M Menu · N Endless · D Daily · B Workshop · Esc"));
   if (g->menu) {
     draw_menu(c, g, pal);
     return;
@@ -543,7 +624,7 @@ static void draw(cairo_t *c, const Game *g) {
             ? tr(g, "Hareketli hedef: %.1f m", "Moving target: %.1f m")
             : tr(g, "Hedef: %.1f ± %.2f m", "Target: %.1f ± %.2f m"),
         current_target(g), m->radius);
-  if (!g->endless_mode && !g->daily_mode) {
+  if (!g->endless_mode && !g->daily_mode && !g->sandbox_mode) {
     for (int s = 0; s < 3; s++) {
       bool earned = s < g->best_stars[g->level];
       draw_star_icon(c, 1088 + s * 22, 124, 8.0, earned ? pal.gold : pal.grid,
@@ -596,6 +677,7 @@ static void draw(cairo_t *c, const Game *g) {
       g->state == HIT
           ? (g->endless_mode          ? tr(g, "Yeni görev", "Next random")
              : g->daily_mode          ? tr(g, "Tekrar dene", "Try again")
+             : g->sandbox_mode        ? tr(g, "Yeni deneme", "Test again")
              : g->level == LEVELS - 1 ? tr(g, "Bitir", "Finish")
                                       : tr(g, "Sonraki görev", "Next mission"))
       : g->state == COMPLETE ? tr(g, "Yeniden başla", "Restart")

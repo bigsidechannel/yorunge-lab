@@ -2,6 +2,27 @@
 
 ## Yayımlanmamış
 
+## 2.1.0 — 2026-12-28
+
+Etkileşimli Görev Atölyesi (özel bölüm editörü), `mathot` `MtSave` bütünlük doğrulamalı kayıtlar, `MtEventBus` olay veri yolu, `MtTween` kamera geçişleri, `MtLight2` 2B görüş hattı aydınlatması, yeni RTX 5070 performans ölçümü ve 3 işli ASan/UBSan CI:
+
+- **Görev Atölyesi (`B` tuşu / menü düğmesi)**: Oyuncular kendi yörünge
+  bölümlerini doğrudan grafik alanına tıklayarak tasarlayabilir (`[1]` Hedef,
+  `[2]` Çekim/İtme Kuyusu, `[3]` Duvar, `[4]` Sekme Platformu, `[5]` Yıldız,
+  `[6]` Nişan/Atış; `[X]` Kuyu yönü, `[Z]` Temizle, `[O]/[U]` Kaydet/Yükle).
+- **`mathot` `MtSave` profil ve atölye kalıcılığı (`src/storage/`)**: Profil
+  (`yorunge_profil.mtsave`, eski `yorunge_profil.dat` uyumlu) ve özel atölye
+  bölümleri (`yorunge_atolye.mtsave`) sürümlü ve sağlama toplamlı biçimde
+  saklanır; bozuk kayıtlar güvenle reddedilir.
+- **`MtEventBus`, `MtTween` ve `MtLight2` (`src/engine_main.c`, `src/display/`,
+  `src/storage/`)**: Oynanış ses olayları dinamik bellek ayırmayan `MtEventBus`
+  FIFO kuyruğuyla dağıtılır; isabet/çarpışma anlarında `MtTween` (`OUT_BACK` /
+  `OUT_QUAD`) yumuşak kamera ölçeği oynatılır; `MtLight2` + `MtOccluder2`
+  engel gölgelerini hesaplayarak iniş bölgesi aydınlatmasını üretir.
+- **Karşılaştırmalı `--bench` ve 3 işli CI**: Hem prototip hem motorlu sürümde
+  `--bench` ile 180 karelik Görev 9 ölçümü eklendi (`docs/PERFORMANS.md`);
+  GitHub Actions akışına `Engine ASan/UBSan` işi eklendi.
+
 ## 2.0.0 — 2026-12-28
 
 2B çekim kuyusu fiziği (RK2), 12 görevlik tam kampanya, çoklu yıldız, hareketli kapı, günlük meydan okuma, `MtReplayLog` tekrar kaydı, çift GPU parçacık havuzu ve `mathot` motorlu CI:

@@ -1,6 +1,23 @@
 # Yörünge Lab · 28 Aralık 2026
 
-**Güncel teslim (`2.0.0` · `mathot 1.43.0` `63af0a5`):**
+**Güncel teslim (`2.1.0` · `mathot 1.43.0` `63af0a5`):**
+
+- Etkileşimli **Görev Atölyesi (`B`)** eklendi: kullanıcılar grafik alanına
+  tıklayarak hedef, çekim/itme kuyusu, duvar, sekme platformu ve yıldız
+  yerleştirip anında test atışı yapabiliyor ve özel bölümlerini kaydedip
+  yükleyebiliyor.
+- `src/storage/` modülü ile `mathot` **`MtSave`** (sağlama toplamlı profil ve
+  atölye kaydı), **`MtLight2`/`MtOccluder2`** (2B görüş hattı hedef
+  aydınlatması), **`MtEventBus`** (ses/olay pub-sub dağıtımı) ve **`MtTween`**
+  (isabet/çarpışma yumuşak kamera ölçeği) entegre edildi ve `engine.storage`
+  testiyle sınandı.
+- RTX 5070 X11 üzerinde 180 karelik Görev 9 `--bench` ölçümü yenilendi
+  (`docs/PERFORMANS.md`): prototip medyan `52,537 ms`, `mathot 1.43.0` medyan
+  `6,943 ms` (`p95 7,592 ms`).
+- GitHub Actions CI akışı 3 işe genişletildi: `Prototype (standalone)`,
+  `Engine (mathot 1.43.0)` ve `Engine ASan/UBSan (mathot 1.43.0)`.
+
+**Önceki teslim (`2.0.0` · `mathot 1.43.0` `63af0a5`):**
 
 - Oyun tam 12 görevlik kampanyaya (çekim sapanı, itici çekirdek, hareketli
   asansör kapısı, final kombinasyonu), çoklu yıldıza (1–3), Günlük Meydan

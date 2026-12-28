@@ -53,6 +53,8 @@ MtResult display_open(Display *d) {
   d->cam_rig.decay_rate = 2.6f;
   d->cam_rig.max_offset = 18.0f;
   d->cam_rig.max_angle = 0.015f;
+  d->zoom_factor = 1.0f;
+  d->zoom_active = false;
   d->particle_tint = (MtColor){1.0f, 0.72f, 0.44f, 1.0f};
   d->width = WIDTH;
   d->height = HEIGHT;
@@ -127,6 +129,8 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
     mt_particles2_clear(d->thrust_particles);
     mt_particles2_clear(d->particles);
     d->cam_rig.trauma = 0.0f;
+    d->zoom_factor = 1.0f;
+    d->zoom_active = false;
     return false;
   }
   const Mission *m = active_mission(game);
@@ -195,6 +199,12 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
   if (prev_state == FLIGHT && game->state != FLIGHT) {
     if (game->state == HIT || game->state == COMPLETE) {
       (void)mt_camera_rig2_shake(&d->cam_rig, 0.24f);
+      if (mt_tween_init((MtTweenSpec){.from = 1.032f,
+                                      .to = 1.0f,
+                                      .duration = 0.42f,
+                                      .ease = MT_EASE_OUT_BACK},
+                        &d->zoom_tween) == MT_SUCCESS)
+        d->zoom_active = true;
       d->particle_tint = (MtColor){0.38f, 0.94f, 0.78f, 1.0f};
       const MtEmitter2 win_burst = {
           .origin = cap,
@@ -208,6 +218,12 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
       (void)mt_particles2_burst(d->particles, win_burst, 44, NULL);
     } else if (game->state == BLOCKED) {
       (void)mt_camera_rig2_shake(&d->cam_rig, 0.50f);
+      if (mt_tween_init((MtTweenSpec){.from = 0.985f,
+                                      .to = 1.0f,
+                                      .duration = 0.24f,
+                                      .ease = MT_EASE_OUT_QUAD},
+                        &d->zoom_tween) == MT_SUCCESS)
+        d->zoom_active = true;
       d->particle_tint = (MtColor){1.0f, 0.60f, 0.28f, 1.0f};
       const MtEmitter2 hit_burst = {
           .origin = cap,
@@ -249,12 +265,21 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
   (void)mt_particles2_step(d->particles, NULL, dt_ns);
   MtCamera2 unused = {0};
   const float dt = (float)((double)dt_ns * 1e-9);
+  if (d->zoom_active) {
+    float z = 1.0f;
+    if (mt_tween_step(&d->zoom_tween, dt, &z) == MT_SUCCESS)
+      d->zoom_factor = z;
+    if (d->zoom_tween.finished) {
+      d->zoom_factor = 1.0f;
+      d->zoom_active = false;
+    }
+  }
   (void)mt_camera_rig2_step(&d->cam_rig,
                             (MtCameraFollowSpec){{0.0f, 0.0f}, 12.0f, dt},
                             &unused);
   return mt_particles2_stats(d->thrust_particles).alive > 0 ||
          mt_particles2_stats(d->particles).alive > 0 ||
-         d->cam_rig.trauma > 0.001f;
+         d->cam_rig.trauma > 0.001f || d->zoom_active;
 }
 
 static void append_pool_sprites(const MtParticlePool2 *pool, MtTexture tex,
@@ -286,8 +311,10 @@ MtResult display_present(Display *d, bool *retry, MtImage *capture) {
   float scale =
       fminf((float)d->width / (float)WIDTH, (float)d->height / (float)HEIGHT);
   MtCamera2 cam = {.zoom = scale};
+  const float eff_scale = scale * (d->zoom_active ? d->zoom_factor : 1.0f);
+  cam.zoom = eff_scale;
   if (d->cam_rig.trauma > 0.001f) {
-    d->cam_rig.base = (MtCamera2){.zoom = scale};
+    d->cam_rig.base = (MtCamera2){.zoom = eff_scale};
     (void)mt_camera_rig2_step(&d->cam_rig,
                               (MtCameraFollowSpec){{0.0f, 0.0f}, 0.0f, 0.0f},
                               &cam);

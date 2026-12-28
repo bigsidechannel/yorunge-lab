@@ -29,7 +29,10 @@ enum {
   CSV,
   GUIDE,
   ENDLESS,
-  DAILY
+  DAILY,
+  SANDBOX,
+  WELL_SIGN,
+  SB_CLEAR
 };
 enum {
   STEP_NS = 10000000,
@@ -56,6 +59,8 @@ static const struct {
     {SDLK_W, WIND, true},         {SDLK_P, REPLAY, true},
     {SDLK_E, CSV, true},          {SDLK_T, GUIDE, true},
     {SDLK_N, ENDLESS, true},      {SDLK_D, DAILY, true},
+    {SDLK_B, SANDBOX, true},      {SDLK_X, WELL_SIGN, true},
+    {SDLK_Z, SB_CLEAR, true},
 };
 static const struct {
   MtGamepadButton button;
@@ -192,6 +197,9 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         reset_mission(game);
       else if (action == FILTER)
         cycle_speed_filter(game);
+      else if (action >= M1 && action <= M6 && game->sandbox_mode &&
+               !game->menu)
+        sandbox_set_tool(game, (int)(action - M1));
       else if (action >= M1 && action <= M12)
         select_mission(game, (int)(action - M1));
       else if (action == LANG)
@@ -212,6 +220,12 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         start_endless(game, 0);
       else if (action == DAILY)
         start_daily(game, 0);
+      else if (action == SANDBOX)
+        start_sandbox(game);
+      else if (action == WELL_SIGN)
+        sandbox_toggle_well_sign(game);
+      else if (action == SB_CLEAR)
+        sandbox_clear_obstacles(game);
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));

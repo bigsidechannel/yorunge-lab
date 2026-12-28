@@ -39,6 +39,15 @@ typedef struct {
   double well_radius;          /**< Çekirdek çarpışma yarıçapı (m). */
 } Mission;
 /** @brief Oyunun ayrık durumları. */
+/** @brief Görev Atölyesi etkileşimli yerleştirme araçları. */
+typedef enum {
+  SB_TOOL_TARGET = 0, /**< İniş hedefini yerleştir. */
+  SB_TOOL_WELL = 1,   /**< Çekim veya itme kuyusunu yerleştir. */
+  SB_TOOL_WALL = 2,   /**< Engel duvarı yerleştir. */
+  SB_TOOL_PAD = 3,    /**< Sekme platformu yerleştir. */
+  SB_TOOL_STAR = 4,   /**< Toplanabilir enerji yıldızı ekle. */
+  SB_TOOL_AIM = 5     /**< Nişan al ve test atışı yap. */
+} SandboxTool;
 typedef enum {
   AIM,      /**< Nişan alma; açı ve hız ayarlanır. */
   FLIGHT,   /**< Kapsül uçuşta. */
@@ -107,6 +116,13 @@ typedef struct {
   bool cleared[LEVELS];        /**< Görev tamamlama durumu. */
   int best_stars[LEVELS];      /**< Görev başına en iyi yıldız [0..3]. */
   double best_error[LEVELS];   /**< Görev başına en iyi yatay hata (m), yoksa -1. */
+  bool sandbox_mode;           /**< Etkileşimli Görev Atölyesi etkin mi? */
+  int sandbox_tool;            /**< Etkin atölye aracı [0..5]. */
+  bool sandbox_well_repel;     /**< Yeni kuyu itici mi? */
+  bool sandbox_dirty;          /**< Atölye bölümü son kayıttan beri değişti mi? */
+  int sandbox_notice;          /**< 0=yok, 1=kaydedildi, 2=yüklendi, 3=sıfırlandı, 4=hata. */
+  Mission sandbox_mission;     /**< Kullanıcının tasarladığı özel görev. */
+  double target_light;         /**< 2B görüş hattı hedef aydınlatması [0..1]. */
 } Game;
 /** @brief Kampanya görev tablosu. */
 extern const Mission missions[LEVELS];
@@ -134,11 +150,29 @@ void select_mission(Game *g, int level);
 bool start_endless(Game *g, uint64_t seed);
 /** @brief Verilen tarih (YYYYMMDD, 0=bugün) için Günlük Meydan Okumayı başlatır. */
 bool start_daily(Game *g, uint32_t yyyymmdd);
+/** @brief Etkileşimli Görev Atölyesini (Sandbox) açar. */
+bool start_sandbox(Game *g);
+/** @brief Atölye görevini varsayılan oynanabilir şablona sıfırlar. */
+void sandbox_reset_default(Game *g);
+/** @brief Atölye yerleştirme aracını [SB_TOOL_TARGET..SB_TOOL_AIM] seçer. */
+void sandbox_set_tool(Game *g, int tool);
+/** @brief Atölye kuyusunu Çekim (+) -> İtme (-) -> Kapalı arasında döndürür. */
+void sandbox_toggle_well_sign(Game *g);
+/** @brief Atölye görevindeki duvar, kapı, kuyu, sekme ve yıldızları temizler. */
+void sandbox_clear_obstacles(Game *g);
+/** @brief 1200x760 tuval tıklamasıyla etkin atölye aracını sahneye uygular. */
+bool sandbox_apply_screen(Game *g, double px, double py);
+/** @brief Alt atölye çubuğundaki düğme dizinini [0..10] döndürür; yoksa -1. */
+int sandbox_hit_toolbar(double px, double py);
+/** @brief Özel atölye görevini düz metin (YLW1) dosyasına kaydeder. */
+bool game_save_sandbox_text(const Game *g, const char *path);
+/** @brief Özel atölye görevini düz metin (YLW1) dosyasından yükler. */
+bool game_load_sandbox_text(Game *g, const char *path);
 /** @brief Mevcut görevi temiz deney kaydıyla sıfırlar. */
 void reset_mission(Game *g);
-/** @brief 1200x720 tuvalindeki fare konumundan açı ve hızı hesaplar. */
+/** @brief 1200x760 tuvalindeki fare konumundan açı ve hızı hesaplar. */
 bool aim_from_screen(Game *g, double px, double py);
-/** @brief Menüde tıklanan görev [0, LEVELS), sonsuz=LEVELS, günlük=LEVELS+1, yok=-1. */
+/** @brief Menüde tıklanan görev [0, LEVELS), sonsuz=LEVELS, günlük=LEVELS+1, atölye=LEVELS+2, yok=-1. */
 int menu_hit_mission(double px, double py);
 /** @brief Tıklama sağ paneldeki fırlat düğmesinin içindeyse true döner. */
 bool launch_button_hit(double px, double py);

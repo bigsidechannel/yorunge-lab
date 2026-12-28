@@ -202,8 +202,9 @@ int main(void) {
         g.speed >= 8 && g.speed <= 13);
   CHECK(launch_button_hit(960.0, 480.0) && !launch_button_hit(100.0, 100.0));
   CHECK(menu_hit_mission(150.0, 240.0) == 0 &&
-        menu_hit_mission(700.0, 135.0) == LEVELS &&
-        menu_hit_mission(950.0, 135.0) == LEVELS + 1);
+        menu_hit_mission(600.0, 135.0) == LEVELS &&
+        menu_hit_mission(800.0, 135.0) == LEVELS + 1 &&
+        menu_hit_mission(1020.0, 135.0) == LEVELS + 2);
   /* Sonsuz mod: 10 ardisik rastgele gorev hepsi cozulebilir ve seri artar */
   CHECK(start_endless(&g, UINT64_C(424242)));
   for (int k = 0; k < 10; ++k) {
@@ -307,4 +308,30 @@ int main(void) {
   cycle_gravity(&g); /* Mars g=3.71 -> tepe yuksekligi artmali */
   ParabolaAnalytics pa_mars = game_parabola_analytics(&g);
   CHECK(pa_mars.y_peak > pa.y_peak * 2.5 && pa_mars.t_flight > pa.t_flight * 2.5);
+
+  /* v2.1.0: Görev Atölyesi (Sandbox) yerleştirme, araç çubuğu ve metin kaydı */
+  g = game_start();
+  CHECK(start_sandbox(&g) && g.sandbox_mode);
+  CHECK(sandbox_hit_toolbar(100.0, 620.0) == 0 &&
+        sandbox_hit_toolbar(1000.0, 620.0) == 5 &&
+        sandbox_hit_toolbar(100.0, 670.0) == 6 &&
+        sandbox_hit_toolbar(960.0, 670.0) == 10);
+  sandbox_set_tool(&g, SB_TOOL_TARGET);
+  CHECK(sandbox_apply_screen(&g, 82.0 + 40.0 * 10.0, 484.0 - 40.0 * 1.0));
+  CHECK(fabs(active_mission(&g)->target - 10.0) < 1e-6);
+  sandbox_clear_obstacles(&g);
+  CHECK(active_mission(&g)->wall == 0.0 && active_mission(&g)->well_mu == 0.0 &&
+        active_mission(&g)->star_count == 0);
+  sandbox_set_tool(&g, SB_TOOL_WELL);
+  CHECK(sandbox_apply_screen(&g, 82.0 + 40.0 * 7.0, 484.0 - 40.0 * 4.0));
+  CHECK(active_mission(&g)->well_mu > 0.0);
+  sandbox_toggle_well_sign(&g);
+  CHECK(active_mission(&g)->well_mu < 0.0);
+  const char *sb_path = "/tmp/yorunge_test_sb.ylw";
+  CHECK(game_save_sandbox_text(&g, sb_path));
+  Game g_sb2 = game_start();
+  CHECK(start_sandbox(&g_sb2) && game_load_sandbox_text(&g_sb2, sb_path));
+  CHECK(fabs(active_mission(&g_sb2)->target - 10.0) < 1e-6 &&
+        active_mission(&g_sb2)->well_mu < 0.0);
+  remove(sb_path);
 }

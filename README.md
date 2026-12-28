@@ -12,20 +12,22 @@ Yörünge Lab, geliştirmeye başladığımız **mathot** motorunun ilk oyunu.
 
 [Proje durumu](docs/DURUM.md) · [Kararlar](docs/KARARLAR.md) · [Açık işler](https://github.com/bigsidechannel/yorunge-lab/issues) · [Yeni fikir](https://github.com/bigsidechannel/yorunge-lab/issues/new?template=fikir.yml) · [Hata bildir](https://github.com/bigsidechannel/yorunge-lab/issues/new?template=hata.yml)
 
-Kapsülü üç görevde yeşil iniş bölgesine indir. Turuncu engelin üstünden geçmen gerekir.
+Kapsülü on iki görevlik kampanyada, sonsuz/günlük modlarda veya kendi
+tasarladığın Görev Atölyesi bölümünde yeşil iniş bölgesine indir.
 Sol ve sağ oklar açıyı (20–70°), yukarı ve aşağı oklar hızı (8–13 m/s) değiştirir.
 Boşluk veya Enter ile fırlat. İsabetten sonra aynı tuşla ilerle ya da oklarla
 aynı görevde deneye devam et. **M** ile ana menüyü aç/kapat, **1–8 / 9 / 0 / - / =** ile
 on iki görevden birini seç, **N** ile sonsuz rastgele görev modunu, **D** ile
-Günlük Meydan Okumayı aç, **T** ile tam yörünge kılavuzunu, **K / V** ile
-`mathot` tekrar kaydını kaydet/doğrula. Fareyle oyun alanında sürükleyip
-bırakarak doğrudan nişan alıp fırlatabilirsin, **R** ile mevcut görevi sıfırla, **F** ile
-deney kaydında sabit hız filtresini değiştir, **L** ile TR/EN dil değiştir,
-**C** ile renk körlüğü / yüksek karşıtlık kipini aç/kapat, **G** ile yerçekimini
-(Dünya/Mars/Ay), **W** ile yatay rüzgarı değiştir, **P** ile son atışı tekrar
-oynat, **E** ile deney tablosunu CSV olarak dışa aktar, **S** ile oyun sesini
-aç/kapat. Dil, renk kipi ve görev ilerlemesi `yorunge_profil.dat` içinde
-saklanır. Oyun kumandası (D-Pad + A/B/X/Y + LB/RB) desteklenir. Esc ile çık.
+Günlük Meydan Okumayı, **B** ile etkileşimli **Görev Atölyesini** aç (atölyede
+**1–6** araçlar, **X** kuyu yönü, **Z** temizle, **O / U** kaydet/yükle).
+**T** ile tam yörünge kılavuzunu, **K / V** ile `mathot` tekrar kaydını
+kaydet/doğrula. Fareyle oyun alanında sürükleyip bırakarak doğrudan nişan alıp
+fırlatabilirsin; **R** sıfırla, **F** hız filtresi, **L** TR/EN dil, **C** yüksek
+karşıtlık, **G** yerçekimi (Dünya/Mars/Ay), **W** rüzgar, **P** son atış tekrarı,
+**E** CSV dışa aktarma, **S** ses aç/kapat. Motorlu derlemede profil ve atölye
+kayıtları `mathot` `MtSave` (`yorunge_profil.mtsave`, `yorunge_atolye.mtsave`)
+ile saklanır (`yorunge_profil.dat` uyumluluğu korunur). `--bench` ile 180
+karelik Görev 9 performans ölçümü alınabilir. Oyun kumandası desteklenir. Esc ile çık.
 
 ## Matematik deneyi
 

@@ -1,4 +1,25 @@
-# Yörünge Lab sunum karşılaştırması · 20 Aralık 2026
+# Yörünge Lab sunum karşılaştırması
+
+## 28 Aralık 2026 · Yörünge Lab 2.1.0 · Görev 9 (Çekim Sapanı)
+
+`--bench` komutu ile Görev 9 (RK2 çekim kuyusu uçuşu, çift `MtParticlePool2`
+parçacık havuzu, `MtCameraRig2`, `MtTween` ve `MtLight2` aktif) üzerinde 15
+ısınma karesinin ardından 180 ardışık çizim+sunum karesi ölçüldü.
+
+Fedora 45 X11, RTX 5070 Laptop GPU, GCC 16.2.1 Release, `1200 × 760` piksel:
+
+| Sürüm | Medyan p50 (ms) | p95 (ms) | En düşük (ms) | En yüksek (ms) |
+|---|---:|---:|---:|---:|
+| Prototip (`SDL_Renderer` Vulkan) | 52,537 | 85,605 | 40,523 | 166,812 |
+| `mathot 1.43.0` (`MtRenderer` Vulkan 1.3 + GPU FX) | 6,943 | 7,592 | 5,315 | 9,095 |
+
+`mathot 1.43.0` yolu, çift GPU parçacık havuzu ve 2B aydınlatma dahilken bile
+medyan kare süresinde prototipe göre yaklaşık 7,5× daha hızlı (`6,943 ms`, p95
+`7,592 ms`) çalıştı.
+
+---
+
+## 20 Aralık 2026 · İlk sunum karşılaştırması (`mathot v0.5.0`)
 
 [Oyun #8](https://github.com/bigsidechannel/yorunge-lab/issues/8)
 kapsamında ilk görevde aynı atışı üç sunum ayarında çalıştırdık.
