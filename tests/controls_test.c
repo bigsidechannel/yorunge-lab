@@ -80,7 +80,7 @@ static void replay(unsigned frame_ms) {
       CHECK(g.state == BLOCKED && g.x == 6);
   }
   CHECK(g.level == 7 && g.cleared[6]);
-  mt_input_destroy(c.input);
+  controls_shutdown(&c);
 }
 
 int main(void) {
@@ -104,7 +104,7 @@ int main(void) {
   CHECK(g.x == x);
   CHECK(controls_frame(&c, &g, 6000 * MS, false));
   CHECK(fabs(g.x - 6 * x) < 1e-9);
-  mt_input_destroy(c.input);
+  controls_shutdown(&c);
   CHECK(controls_init(&c, 0) == MT_SUCCESS);
   g = game_start();
   for (int cycle = 0; cycle < 2; ++cycle) {
@@ -116,7 +116,7 @@ int main(void) {
     CHECK(controls_frame(&c, &g, boundary, false));
     CHECK(!c.count && g.angle == 35 && g.state == AIM);
   }
-  mt_input_destroy(c.input);
+  controls_shutdown(&c);
 
   // Kumanda yolu: bağlanma, yön + fırlatma, yerçekimi/rüzgar ve ayrılma.
   CHECK(controls_init(&c, 0) == MT_SUCCESS);
@@ -138,6 +138,27 @@ int main(void) {
   CHECK(controls_frame(&c, &g, 40 * MS, false) && g.level == 7 && !g.endless_mode);
   CHECK(controls_key(&c, SDLK_N, false, 50 * MS) == MT_SUCCESS);
   CHECK(controls_frame(&c, &g, 60 * MS, false) && g.endless_mode);
-  mt_input_destroy(c.input);
+  CHECK(controls_key(&c, SDLK_D, false, 70 * MS) == MT_SUCCESS);
+  CHECK(controls_frame(&c, &g, 80 * MS, false) && g.daily_mode);
+  controls_shutdown(&c);
+
+  // MtReplayLog deterministik diske kayit ve geri oynatma dogrulamasi
+  CHECK(controls_init(&c, 0) == MT_SUCCESS);
+  g = game_start();
+  press(&c, SDLK_RIGHT, false, 10 * MS);
+  press(&c, SDLK_RIGHT, true, 12 * MS);
+  press(&c, SDLK_SPACE, false, 20 * MS);
+  for (uint64_t t_ms = 50; t_ms <= 3000; t_ms += 50)
+    controls_frame(&c, &g, t_ms * MS, false);
+  const char *rep_path = "yorunge_test_replay.mtrep";
+  CHECK(controls_save_replay(&c, rep_path));
+  Game replayed = {0};
+  size_t ev_count = 0;
+  CHECK(controls_replay_file(rep_path, &replayed, &ev_count));
+  CHECK(ev_count == 3 && replayed.angle == g.angle &&
+        replayed.speed == g.speed && replayed.state == g.state &&
+        fabs(replayed.x - g.x) < 1e-9);
+  remove(rep_path);
+  controls_shutdown(&c);
   return 0;
 }

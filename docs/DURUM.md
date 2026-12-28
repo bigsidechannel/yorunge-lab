@@ -1,6 +1,17 @@
 # Yörünge Lab · 28 Aralık 2026
 
-**Güncel teslim (`1.5.0` · `mathot 1.43.0` `63af0a5`):**
+**Güncel teslim (`2.0.0` · `mathot 1.43.0` `63af0a5`):**
+
+- Oyun tam 12 görevlik kampanyaya (çekim sapanı, itici çekirdek, hareketli
+  asansör kapısı, final kombinasyonu), çoklu yıldıza (1–3), Günlük Meydan
+  Okuma (`D`) moduna, canlı uçuş telemetrisine ve 3×4 menüye taşındı.
+- `mathot` `MtReplayLog` (`K`/`V` tekrar kaydı/doğrulama), `MtAudioMixer`
+  (`well.wav`, `fanfare.wav`) ve çift `MtParticlePool2` GPU parçacık havuzu
+  bağlandı.
+- `.github/workflows/ci.yml` herkese açık depoda hem bağımsız prototipi hem de
+  tam `mathot 1.43.0` motorlu derlemeyi otomatik çalıştıracak biçimde genişletildi.
+
+**Önceki teslim (`1.5.0` · `mathot 1.43.0` `63af0a5`):**
 
 - `mathot` #26 ölçüm kararına uyularak yeni doku güncelleme API'si eklenmeden
   oyun 8 görev + sonsuz rastgele moda genişletildi: fareyle sürükle-bırak

@@ -85,6 +85,24 @@ static bool exercise_game_sound(const char *asset_root) {
   sound_collect(&s);
   CHECK(mix_step(s.audio, false));
 
+  // Çekim kuyusu ve zafer fanfarı sesleri de üretilir.
+  sound_on_well(&s);
+  CHECK(mix_step(s.audio, true));
+  for (int i = 0; i < 40; ++i) {
+    float drain[480 * 2];
+    CHECK(mt_audio_mix(s.audio, drain, 480) == MT_SUCCESS);
+  }
+  sound_collect(&s);
+  CHECK(mix_step(s.audio, false));
+  sound_on_fanfare(&s);
+  CHECK(mix_step(s.audio, true));
+  for (int i = 0; i < 50; ++i) {
+    float drain[480 * 2];
+    CHECK(mt_audio_mix(s.audio, drain, 480) == MT_SUCCESS);
+  }
+  sound_collect(&s);
+  CHECK(mix_step(s.audio, false));
+
   // Bonus yıldız parıltısı da ses üretir.
   sound_on_star(&s);
   CHECK(mix_step(s.audio, true));
@@ -116,7 +134,7 @@ int main(int argc, char **argv) {
       mt_audio_create(resources, MT_AUDIO_OFFLINE, &audio) == MT_SUCCESS &&
       exercise_fixture(&controls, resources, audio) &&
       exercise_game_sound(argv[2]);
-  mt_input_destroy(controls.input);
+  controls_shutdown(&controls);
   mt_audio_destroy(audio);
   mt_resources_destroy(resources);
   mt_vfs_close(files);

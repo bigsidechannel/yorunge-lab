@@ -2,30 +2,44 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 static const double BOUNCE_RESTITUTION = 0.90;
+static const double RK2_DT = 0.005;
 
 const Mission missions[LEVELS] = {
-    {"Ay ovası", "Lunar Plain", 8.0, 0.50, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0, 2.3, 0,
-     0, 0.0, 0.0, 0.0},
-    {"Kristal sırtı", "Crystal Ridge", 12.0, 0.45, 6.0, 3.5, 0.0, 0.0, 0.0, 6.0,
-     5.6, 0, 0, 0.0, 0.0, 0.0},
-    {"Son geçit", "Final Gate", 15.0, 0.35, 8.0, 5.0, 0.0, 0.0, 0.0, 8.0, 6.2,
-     0, 0, 0.0, 0.0, 0.0},
-    {"İkiz kanyon", "Twin Canyon", 13.5, 0.40, 5.0, 2.6, 9.5, 2.0, 4.6, 9.5,
-     4.0, 0, 0, 0.0, 0.0, 0.0},
+    {"Ay ovası", "Lunar Plain", 8.0, 0.50, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1,
+     {4.0, 0, 0}, {2.3, 0, 0}, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0},
+    {"Kristal sırtı", "Crystal Ridge", 12.0, 0.45, 6.0, 3.5, 0.0, 0.0, 0.0, 0.0,
+     1, {6.0, 0, 0}, {5.6, 0, 0}, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0},
+    {"Son geçit", "Final Gate", 15.0, 0.35, 8.0, 5.0, 0.0, 0.0, 0.0, 0.0, 1,
+     {8.0, 0, 0}, {6.2, 0, 0}, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0},
+    {"İkiz kanyon", "Twin Canyon", 13.5, 0.40, 5.0, 2.6, 9.5, 2.0, 4.6, 0.0, 1,
+     {9.5, 0, 0}, {4.0, 0, 0}, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0},
     {"Rüzgar koridoru", "Wind Corridor", 12.5, 0.40, 6.5, 3.2, 0.0, 0.0, 0.0,
-     6.5, 4.0, 0, -1, 0.0, 0.0, 0.0},
-    {"Mars yörüngesi", "Mars Orbit", 16.0, 0.38, 0.0, 0.0, 8.5, 2.0, 4.2, 8.5,
-     2.7, 1, 0, 0.0, 0.0, 0.0},
+     0.0, 1, {6.5, 0, 0}, {4.0, 0, 0}, 0, -1, 0.0, 0.0, 0.0, 0, 0, 0, 0},
+    {"Mars yörüngesi", "Mars Orbit", 16.0, 0.38, 0.0, 0.0, 8.5, 2.0, 4.2, 0.0,
+     1, {8.5, 0, 0}, {2.7, 0, 0}, 1, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0},
     {"Sekme vadisi", "Ricochet Valley", 12.2, 0.45, 9.5, 2.2, 0.0, 0.0, 0.0,
-     9.5, 3.6, 0, 0, 6.4, 0.85, 0.0},
+     0.0, 1, {9.5, 0, 0}, {3.6, 0, 0}, 0, 0, 6.4, 0.85, 0.0, 0, 0, 0, 0},
     {"Hareketli istasyon", "Moving Station", 12.0, 0.48, 6.0, 3.2, 0.0, 0.0,
-     0.0, 6.0, 4.4, 0, 0, 0.0, 0.0, 1.5},
+     0.0, 0.0, 1, {6.0, 0, 0}, {4.4, 0, 0}, 0, 0, 0.0, 0.0, 1.5, 0, 0, 0, 0},
+    {"Çekim sapanı", "Gravity Slingshot", 13.0, 0.45, 5.5, 2.2, 0.0, 0.0, 0.0,
+     0.0, 2, {4.0, 8.6, 0}, {2.2, 2.0, 0}, 0, 0, 0.0, 0.0, 0.0, 8.0, 4.8, 45.0,
+     0.65},
+    {"İtici çekirdek", "Repulsor Core", 15.0, 0.45, 10.5, 3.8, 0.0, 0.0, 0.0,
+     0.0, 2, {5.9, 9.0, 0}, {4.0, 4.0, 0}, 0, 0, 0.0, 0.0, 0.0, 7.5, 2.4,
+     -40.0, 0.60},
+    {"Asansör geçit", "Elevator Gate", 13.5, 0.42, 4.5, 2.0, 8.0, 2.4, 4.8,
+     1.0, 2, {4.4, 9.1, 0}, {4.3, 4.2, 0}, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0},
+    {"Yörünge ustası", "Orbital Master", 14.5, 0.48, 0.0, 0.0, 0.0, 0.0, 0.0,
+     0.0, 3, {3.4, 7.0, 10.8}, {1.2, 0.4, 1.2}, 0, 0, 6.0, 0.90, 0.9, 10.5, 4.2,
+     38.0, 0.60},
 };
 
 const Mission *active_mission(const Game *g) {
-  return g->endless_mode ? &g->endless_mission : &missions[g->level];
+  return (g->endless_mode || g->daily_mode) ? &g->custom_mission
+                                            : &missions[g->level];
 }
 
 double current_target(const Game *g) {
@@ -33,6 +47,19 @@ double current_target(const Game *g) {
   if (m->target_amp <= 0.0)
     return m->target;
   return m->target + m->target_amp * sin(g->env_time * 1.1);
+}
+
+void current_gate_window(const Game *g, double *out_lo, double *out_hi) {
+  const Mission *m = active_mission(g);
+  double off = m->gate_amp > 0.0 ? m->gate_amp * sin(g->env_time * 1.3) : 0.0;
+  if (out_lo)
+    *out_lo = m->gate_lo + off;
+  if (out_hi)
+    *out_hi = m->gate_hi + off;
+}
+
+static bool uses_numerical_sim(const Mission *m) {
+  return m->well_mu != 0.0 || m->gate_amp > 0.0;
 }
 
 Game game_start(void) {
@@ -90,12 +117,19 @@ static double seg_altitude(const Game *g, double x, double x0, double vy_scale) 
 }
 
 double capsule_altitude(const Game *g, double x) {
+  const Mission *m = active_mission(g);
+  if (uses_numerical_sim(m) && g->trail_count > 0 && fabs(x - g->x) < 1e-6)
+    return g->y;
   if (g->bounces > 0 && x >= g->bounce_x)
     return seg_altitude(g, x, g->bounce_x, g->bounce_scale);
   return altitude(g, x);
 }
 
 double capsule_tangent(const Game *g, double x) {
+  const Mission *m = active_mission(g);
+  if (uses_numerical_sim(m) && g->state == FLIGHT &&
+      (fabs(g->vx_cur) > 1e-6 || fabs(g->vy_cur) > 1e-6))
+    return atan2(g->vy_cur, g->vx_cur);
   if (g->bounces > 0 && x >= g->bounce_x) {
     double dx = x - g->bounce_x;
     double s = (vy(g) * g->bounce_scale) / vx(g);
@@ -121,6 +155,21 @@ ParabolaAnalytics game_parabola_analytics(const Game *g) {
   };
 }
 
+static void well_accel(const Mission *m, double grav, double px, double py,
+                       double *out_ax, double *out_ay) {
+  double ax = 0.0, ay = -grav;
+  if (m->well_mu != 0.0) {
+    double dx = m->well_x - px;
+    double dy = m->well_y - py;
+    double r2 = dx * dx + dy * dy + 0.85 * 0.85;
+    double inv = m->well_mu / (r2 * sqrt(r2));
+    ax += dx * inv;
+    ay += dy * inv;
+  }
+  *out_ax = ax;
+  *out_ay = ay;
+}
+
 static double segment_stop(const Game *g, double x0, double vy_scale,
                            bool *out_blocked) {
   const Mission *m = active_mission(g);
@@ -134,8 +183,10 @@ static double segment_stop(const Game *g, double x0, double vy_scale,
     blocked = true;
   }
   if (m->gate_x > x0 && end > m->gate_x) {
+    double glo = 0.0, ghi = 0.0;
+    current_gate_window(g, &glo, &ghi);
     double gy = seg_altitude(g, m->gate_x, x0, vy_scale);
-    if (gy <= m->gate_lo || gy >= m->gate_hi) {
+    if (gy <= glo || gy >= ghi) {
       end = m->gate_x;
       blocked = true;
     }
@@ -167,6 +218,160 @@ void predict_trajectory(const Game *g, double *out_end, double *out_bounce_x,
     *out_blocked = final_blocked;
 }
 
+int predict_curve(const Game *g, double *out_x, double *out_y, int cap,
+                  double *out_end_x, bool *out_blocked) {
+  if (!g || !out_x || !out_y || cap < 2)
+    return 0;
+  const Mission *m = active_mission(g);
+  if (!uses_numerical_sim(m)) {
+    double end = 0.0, bx = 0.0;
+    bool blocked = false;
+    predict_trajectory(g, &end, &bx, &blocked);
+    Game pr = *g;
+    if (bx > 0.0) {
+      pr.bounces = 1;
+      pr.bounce_x = bx;
+      pr.bounce_scale = BOUNCE_RESTITUTION;
+    } else {
+      pr.bounces = 0;
+    }
+    double max_x = g->show_guide ? end : fmin(end, range(g) * 0.38);
+    int count = cap < 120 ? cap : 120;
+    for (int i = 0; i < count; ++i) {
+      double px = max_x * (double)i / (double)(count - 1);
+      out_x[i] = px;
+      double py = capsule_altitude(&pr, px);
+      out_y[i] = py < 0.0 ? 0.0 : py;
+    }
+    if (out_end_x)
+      *out_end_x = end;
+    if (out_blocked)
+      *out_blocked = blocked;
+    return count;
+  }
+
+  // Çekim kuyusu veya hareketli kapı için RK2 öngörü eğrisi.
+  double grav = gravity_value(g);
+  double x = 0.0, y = 0.0, vx_c = vx(g), vy_c = vy(g);
+  double sim_t = g->env_time;
+  int bounces = 0;
+  bool blocked = false;
+  int n = 0;
+  out_x[n] = 0.0;
+  out_y[n] = 0.0;
+  ++n;
+  int max_steps = g->show_guide ? 1600 : 180;
+  for (int step = 0; step < max_steps; ++step) {
+    double ax1, ay1, ax2, ay2;
+    well_accel(m, grav, x, y, &ax1, &ay1);
+    double mx = x + vx_c * 0.5 * RK2_DT;
+    double my = y + vy_c * 0.5 * RK2_DT;
+    double mvx = vx_c + ax1 * 0.5 * RK2_DT;
+    double mvy = vy_c + ay1 * 0.5 * RK2_DT;
+    well_accel(m, grav, mx, my, &ax2, &ay2);
+    double nx = x + mvx * RK2_DT;
+    double ny = y + mvy * RK2_DT;
+    double nvx = vx_c + ax2 * RK2_DT;
+    double nvy = vy_c + ay2 * RK2_DT;
+    sim_t += RK2_DT;
+
+    if (m->well_mu != 0.0 && m->well_radius > 0.0) {
+      double dx = nx - m->well_x, dy = ny - m->well_y;
+      if (dx * dx + dy * dy <= m->well_radius * m->well_radius) {
+        x = nx;
+        y = ny;
+        blocked = true;
+        break;
+      }
+    }
+    if (m->wall > 0.0 && x < m->wall && nx >= m->wall) {
+      double f = (m->wall - x) / (nx - x);
+      double wy = y + f * (ny - y);
+      if (wy <= m->height) {
+        x = m->wall;
+        y = wy;
+        blocked = true;
+        break;
+      }
+    }
+    if (m->gate_x > 0.0 && x < m->gate_x && nx >= m->gate_x) {
+      double f = (m->gate_x - x) / (nx - x);
+      double gy = y + f * (ny - y);
+      double off = m->gate_amp > 0.0 ? m->gate_amp * sin(sim_t * 1.3) : 0.0;
+      if (gy <= m->gate_lo + off || gy >= m->gate_hi + off) {
+        x = m->gate_x;
+        y = gy;
+        blocked = true;
+        break;
+      }
+    }
+    if (nx < -0.5 || nx > 18.5 || ny > 12.0) {
+      x = nx;
+      y = ny < 0.0 ? 0.0 : ny;
+      break;
+    }
+    if (step > 2 && ny <= 0.0) {
+      double f = (y - ny) > 1e-12 ? y / (y - ny) : 0.0;
+      double lx = x + f * (nx - x);
+      if (bounces == 0 && m->pad_x > 0.0 && fabs(lx - m->pad_x) <= m->pad_r) {
+        x = lx;
+        y = 0.01;
+        vx_c = nvx;
+        vy_c = fabs(nvy) * BOUNCE_RESTITUTION;
+        bounces = 1;
+        if (n < cap) {
+          out_x[n] = x;
+          out_y[n] = 0.0;
+          ++n;
+        }
+        continue;
+      }
+      x = lx;
+      y = 0.0;
+      break;
+    }
+    x = nx;
+    y = ny;
+    vx_c = nvx;
+    vy_c = nvy;
+    if ((step % 8 == 0) && n < cap - 1) {
+      out_x[n] = x;
+      out_y[n] = y;
+      ++n;
+    }
+  }
+  if (n < cap) {
+    out_x[n] = x;
+    out_y[n] = y < 0.0 ? 0.0 : y;
+    ++n;
+  }
+  if (out_end_x)
+    *out_end_x = x;
+  if (out_blocked)
+    *out_blocked = blocked;
+  return n;
+}
+
+static void reset_shot_state(Game *g) {
+  g->state = AIM;
+  g->x = 0.0;
+  g->y = 0.0;
+  g->vx_cur = 0.0;
+  g->vy_cur = 0.0;
+  g->flight_time = 0.0;
+  g->sub_accum = 0.0;
+  g->trail_count = 0;
+  g->bounces = 0;
+  g->bounce_x = 0.0;
+  g->bounce_scale = 1.0;
+  g->star_collected = false;
+  g->stars_collected = 0;
+  for (int i = 0; i < MAX_STARS; ++i)
+    g->stars_got[i] = false;
+  g->in_well = false;
+  g->last_shot_score = 0;
+}
+
 void toggle_menu(Game *g) {
   if (g->state == FLIGHT)
     return;
@@ -183,6 +388,9 @@ static void keep_profile(Game *dst, const Game *src) {
   dst->total_score = src->total_score;
   dst->best_streak = src->best_streak;
   dst->endless_seed = src->endless_seed;
+  dst->daily_date = src->daily_date;
+  dst->daily_cleared = src->daily_cleared;
+  dst->daily_best_score = src->daily_best_score;
   for (int i = 0; i < LEVELS; i++) {
     dst->cleared[i] = src->cleared[i];
     dst->best_stars[i] = src->best_stars[i];
@@ -198,6 +406,7 @@ void select_mission(Game *g, int level) {
   keep_profile(g, &prev);
   g->level = level;
   g->endless_mode = false;
+  g->daily_mode = false;
   g->gravity_mode = missions[level].default_gravity;
   g->wind_level = missions[level].default_wind;
 }
@@ -209,18 +418,17 @@ static uint64_t next_u64(uint64_t *state) {
   return z ^ (z >> 31);
 }
 
-static void generate_endless_mission(Game *g) {
-  uint64_t *st = &g->endless_seed;
+static void generate_procedural_mission(Game *g, uint64_t *st, const char *tr_n,
+                                        const char *en_n, bool allow_moving) {
   if (*st == 0)
     *st = UINT64_C(0x594f52554e474531);
-  // Çözülebilir bir gizli açı ve hız seçip coğrafyayı onun etrafında kur.
-  int sol_angle = 32 + (int)(next_u64(st) % 31u); // [32..62]
-  int sol_speed = 9 + (int)(next_u64(st) % 5u);   // [9..13]
+  int sol_angle = 32 + (int)(next_u64(st) % 31u);
+  int sol_speed = 9 + (int)(next_u64(st) % 5u);
   int grav_mode = (next_u64(st) % 4u == 0u) ? 1 : 0;
   int wind = grav_mode == 0 ? ((int)(next_u64(st) % 3u) - 1) : 0;
   if (grav_mode == 1) {
     sol_speed = 8;
-    sol_angle = 26 + (int)(next_u64(st) % 14u); // [26..39]
+    sol_angle = 26 + (int)(next_u64(st) % 14u);
   }
   Game probe = *g;
   probe.angle = sol_angle;
@@ -241,10 +449,12 @@ static void generate_endless_mission(Game *g) {
   }
   double mid_x = floor(r * 0.5 * 2.0) * 0.5;
   double mid_y = altitude(&probe, mid_x);
+  double q1_x = floor(r * 0.30 * 2.0) * 0.5;
+  double q1_y = altitude(&probe, q1_x);
   bool use_gate = (next_u64(st) & 1u) != 0 && mid_y >= 2.2 && mid_y <= 6.2;
   Mission m = {
-      .name = "Sonsuz Görev",
-      .name_en = "Endless Mission",
+      .name = tr_n,
+      .name_en = en_n,
       .target = round(r * 10.0) / 10.0,
       .radius = 0.48,
       .wall = use_gate ? 0.0 : mid_x,
@@ -252,15 +462,17 @@ static void generate_endless_mission(Game *g) {
       .gate_x = use_gate ? mid_x : 0.0,
       .gate_lo = use_gate ? fmax(0.8, mid_y - 1.1) : 0.0,
       .gate_hi = use_gate ? fmin(7.8, mid_y + 1.1) : 0.0,
-      .star_x = mid_x,
-      .star_y = fmin(7.5, mid_y),
+      .gate_amp = 0.0,
+      .star_count = 2,
+      .star_x = {q1_x, mid_x, 0.0},
+      .star_y = {fmin(7.5, q1_y), fmin(7.5, mid_y), 0.0},
       .default_gravity = grav_mode,
       .default_wind = wind,
       .pad_x = 0.0,
       .pad_r = 0.0,
-      .target_amp = (g->endless_streak >= 2 && r >= 9.0 && r <= 14.5) ? 1.1 : 0.0,
+      .target_amp = (allow_moving && r >= 9.0 && r <= 14.5) ? 1.1 : 0.0,
   };
-  g->endless_mission = m;
+  g->custom_mission = m;
   g->gravity_mode = m.default_gravity;
   g->wind_level = m.default_wind;
 }
@@ -273,22 +485,57 @@ bool start_endless(Game *g, uint64_t seed) {
   *g = game_start();
   keep_profile(g, &prev);
   g->endless_mode = true;
+  g->daily_mode = false;
   g->endless_streak = streak;
   if (seed != 0)
     g->endless_seed = seed;
-  generate_endless_mission(g);
+  generate_procedural_mission(g, &g->endless_seed, "Sonsuz Görev",
+                              "Endless Mission", streak >= 2);
+  return true;
+}
+
+static uint32_t today_yyyymmdd(void) {
+  time_t now = time(NULL);
+  struct tm *lt = localtime(&now);
+  if (!lt)
+    return 20261228u;
+  return (uint32_t)((lt->tm_year + 1900) * 10000 + (lt->tm_mon + 1) * 100 +
+                    lt->tm_mday);
+}
+
+bool start_daily(Game *g, uint32_t yyyymmdd) {
+  if (!g)
+    return false;
+  uint32_t date = yyyymmdd ? yyyymmdd : today_yyyymmdd();
+  Game prev = *g;
+  *g = game_start();
+  keep_profile(g, &prev);
+  if (g->daily_date != date) {
+    g->daily_date = date;
+    g->daily_cleared = false;
+    g->daily_best_score = 0;
+  }
+  g->daily_mode = true;
+  g->endless_mode = false;
+  uint64_t seed =
+      ((uint64_t)date * UINT64_C(0x9e3779b97f4a7c15)) ^ UINT64_C(0xda11cafe);
+  generate_procedural_mission(g, &seed, "Günlük Görev", "Daily Challenge",
+                              false);
   return true;
 }
 
 void reset_mission(Game *g) {
-  if (g->endless_mode) {
-    Mission kept = g->endless_mission;
+  if (g->endless_mode || g->daily_mode) {
+    Mission kept = g->custom_mission;
+    bool was_endless = g->endless_mode;
+    bool was_daily = g->daily_mode;
     int streak = g->endless_streak;
     Game prev = *g;
     *g = game_start();
     keep_profile(g, &prev);
-    g->endless_mode = true;
-    g->endless_mission = kept;
+    g->endless_mode = was_endless;
+    g->daily_mode = was_daily;
+    g->custom_mission = kept;
     g->endless_streak = streak;
     g->gravity_mode = kept.default_gravity;
     g->wind_level = kept.default_wind;
@@ -300,7 +547,6 @@ void reset_mission(Game *g) {
 bool aim_from_screen(Game *g, double px, double py) {
   if (!g || g->menu || g->state == FLIGHT || g->state == COMPLETE)
     return false;
-  // Fırlatma rampası (82, 484). Sürükleme vektörünü açı ve hıza çevir.
   double dx = px - 82.0;
   double dy = 484.0 - py;
   if (dx < 8.0)
@@ -310,34 +556,31 @@ bool aim_from_screen(Game *g, double px, double py) {
   double deg = atan2(dy, dx) * 180.0 / 3.141592653589793;
   int angle = (int)lround(fmin(70.0, fmax(20.0, deg)));
   double dist = hypot(dx, dy);
-  // 80 px -> 8 m/s, 360 px -> 13 m/s
   double t = fmin(1.0, fmax(0.0, (dist - 80.0) / 280.0));
   int speed = 8 + (int)lround(t * 5.0);
   bool changed = (angle != g->angle || speed != g->speed || g->state != AIM);
   g->angle = angle;
   g->speed = speed;
-  g->state = AIM;
-  g->x = 0.0;
-  g->bounces = 0;
-  g->bounce_x = 0.0;
-  g->bounce_scale = 1.0;
-  g->star_collected = false;
+  reset_shot_state(g);
   g->drag_px = px;
   g->drag_py = py;
   return changed;
 }
 
 int menu_hit_mission(double px, double py) {
-  // Sonsuz mod düğmesi: üst sağ (760, 118, 368, 42)
-  if (px >= 760.0 && px <= 1128.0 && py >= 118.0 && py <= 160.0)
+  // Sonsuz mod düğmesi (620, 118, 248, 38)
+  if (px >= 620.0 && px <= 868.0 && py >= 118.0 && py <= 156.0)
     return LEVELS;
-  // 2 sütun x 4 satır kart düzeni
+  // Günlük meydan okuma düğmesi (882, 118, 248, 38)
+  if (px >= 882.0 && px <= 1130.0 && py >= 118.0 && py <= 156.0)
+    return LEVELS + 1;
+  // 3 sütun x 4 satır (12 görev kartı)
   for (int i = 0; i < LEVELS; i++) {
-    int col = i % 2;
-    int row = i / 2;
-    double x = 72.0 + col * 540.0;
-    double y = 196.0 + row * 126.0;
-    if (px >= x && px <= x + 516.0 && py >= y && py <= y + 112.0)
+    int col = i % 3;
+    int row = i / 3;
+    double x = 62.0 + col * 362.0;
+    double y = 194.0 + row * 128.0;
+    if (px >= x && px <= x + 344.0 && py >= y && py <= y + 114.0)
       return i;
   }
   return -1;
@@ -368,12 +611,7 @@ void cycle_gravity(Game *g) {
   if (g->state == FLIGHT)
     return;
   g->gravity_mode = (g->gravity_mode + 1) % 3;
-  g->state = AIM;
-  g->x = 0;
-  g->bounces = 0;
-  g->bounce_x = 0;
-  g->bounce_scale = 1.0;
-  g->star_collected = false;
+  reset_shot_state(g);
 }
 
 void cycle_wind(Game *g) {
@@ -385,12 +623,7 @@ void cycle_wind(Game *g) {
     g->wind_level = -1;
   else
     g->wind_level = 0;
-  g->state = AIM;
-  g->x = 0;
-  g->bounces = 0;
-  g->bounce_x = 0;
-  g->bounce_scale = 1.0;
-  g->star_collected = false;
+  reset_shot_state(g);
 }
 
 bool replay_last_shot(Game *g) {
@@ -400,12 +633,13 @@ bool replay_last_shot(Game *g) {
   g->menu = false;
   g->angle = last.angle;
   g->speed = last.speed;
+  reset_shot_state(g);
   g->state = FLIGHT;
-  g->x = 0;
-  g->bounces = 0;
-  g->bounce_x = 0;
-  g->bounce_scale = 1.0;
-  g->star_collected = false;
+  g->vx_cur = vx(g);
+  g->vy_cur = vy(g);
+  g->trail_x[0] = 0.0;
+  g->trail_y[0] = 0.0;
+  g->trail_count = 1;
   return true;
 }
 
@@ -447,10 +681,12 @@ static uint32_t profile_hash(const char *buf) {
 bool game_save_profile(const Game *g, const char *path) {
   if (!g || !path || path[0] == '\0')
     return false;
-  char payload[640];
-  int n = snprintf(payload, sizeof payload, "YL3 %d %d %d %d %d %d",
+  char payload[900];
+  int n = snprintf(payload, sizeof payload, "YL4 %d %d %d %d %d %d %u %d %d",
                    g->english ? 1 : 0, g->color_mode, g->filter_speed,
-                   g->show_guide ? 1 : 0, g->total_score, g->best_streak);
+                   g->show_guide ? 1 : 0, g->total_score, g->best_streak,
+                   g->daily_date, g->daily_cleared ? 1 : 0,
+                   g->daily_best_score);
   if (n <= 0 || (size_t)n >= sizeof payload)
     return false;
   for (int i = 0; i < LEVELS; i++) {
@@ -475,7 +711,7 @@ bool game_load_profile(Game *g, const char *path) {
   FILE *f = fopen(path, "rb");
   if (!f)
     return false;
-  char line[720];
+  char line[1024];
   bool got = fgets(line, sizeof line, f) != NULL;
   fclose(f);
   if (!got)
@@ -513,6 +749,8 @@ bool game_load_profile(Game *g, const char *path) {
 
   int expected_levels = 0;
   int en = 0, cm = 0, fs = 0, sg = 0, score = 0, streak = 0, consumed = 0;
+  unsigned int ddate = 0;
+  int dclear = 0, dscore = 0;
   if (strncmp(line, "YL2 ", 4) == 0) {
     expected_levels = 6;
     if (sscanf(line, "YL2 %d %d %d %d %d%n", &en, &cm, &fs, &sg, &score,
@@ -520,10 +758,16 @@ bool game_load_profile(Game *g, const char *path) {
         score < 0)
       return false;
   } else if (strncmp(line, "YL3 ", 4) == 0) {
-    expected_levels = LEVELS;
+    expected_levels = 8;
     if (sscanf(line, "YL3 %d %d %d %d %d %d%n", &en, &cm, &fs, &sg, &score,
                &streak, &consumed) != 6 ||
         score < 0 || streak < 0)
+      return false;
+  } else if (strncmp(line, "YL4 ", 4) == 0) {
+    expected_levels = LEVELS;
+    if (sscanf(line, "YL4 %d %d %d %d %d %d %u %d %d%n", &en, &cm, &fs, &sg,
+               &score, &streak, &ddate, &dclear, &dscore, &consumed) != 9 ||
+        score < 0 || streak < 0 || dscore < 0)
       return false;
   } else {
     return false;
@@ -553,6 +797,11 @@ bool game_load_profile(Game *g, const char *path) {
   g->show_guide = sg != 0;
   g->total_score = score;
   g->best_streak = streak;
+  if (ddate > 0) {
+    g->daily_date = ddate;
+    g->daily_cleared = dclear != 0;
+    g->daily_best_score = dscore;
+  }
   for (int i = 0; i < expected_levels; i++) {
     g->cleared[i] = cl[i];
     g->best_stars[i] = st[i];
@@ -589,12 +838,7 @@ void adjust(Game *g, int angle, int speed) {
     return;
   g->angle = (int)fmin(70, fmax(20, g->angle + angle));
   g->speed = (int)fmin(13, fmax(8, g->speed + speed));
-  g->state = AIM;
-  g->x = 0;
-  g->bounces = 0;
-  g->bounce_x = 0;
-  g->bounce_scale = 1.0;
-  g->star_collected = false;
+  reset_shot_state(g);
 }
 
 void launch(Game *g) {
@@ -613,6 +857,10 @@ void launch(Game *g) {
       start_endless(g, 0);
       return;
     }
+    if (g->daily_mode) {
+      reset_mission(g);
+      return;
+    }
     if (g->level == LEVELS - 1) {
       g->state = COMPLETE;
       return;
@@ -620,82 +868,87 @@ void launch(Game *g) {
     select_mission(g, g->level + 1);
     return;
   }
+  reset_shot_state(g);
   g->state = FLIGHT;
-  g->x = 0;
-  g->bounces = 0;
-  g->bounce_x = 0;
-  g->bounce_scale = 1.0;
-  g->star_collected = false;
-  g->last_shot_score = 0;
+  g->vx_cur = vx(g);
+  g->vy_cur = vy(g);
+  g->trail_x[0] = 0.0;
+  g->trail_y[0] = 0.0;
+  g->trail_count = 1;
 }
 
-static bool passed_star_seg(const Game *g, double prev_x, double next_x,
-                            double x0, double vy_scale) {
-  const Mission *m = active_mission(g);
-  if (m->star_x <= 0.0 || g->star_collected)
-    return false;
-  double lo = fmax(prev_x, m->star_x - 0.65);
-  double hi = fmin(next_x, m->star_x + 0.65);
-  if (hi < lo)
-    return false;
-  const int samples = 12;
-  for (int i = 0; i <= samples; i++) {
-    double sx = lo + (hi - lo) * ((double)i / (double)samples);
-    double sy = seg_altitude(g, sx, x0, vy_scale);
-    double dx = sx - m->star_x;
-    double dy = sy - m->star_y;
-    if (dx * dx + dy * dy <= 0.65 * 0.65)
-      return true;
+static void record_trail(Game *g, double px, double py) {
+  if (g->trail_count < TRAIL_MAX) {
+    if (g->trail_count > 0) {
+      double dx = px - g->trail_x[g->trail_count - 1];
+      double dy = py - g->trail_y[g->trail_count - 1];
+      if (dx * dx + dy * dy < 0.015)
+        return;
+    }
+    g->trail_x[g->trail_count] = px;
+    g->trail_y[g->trail_count] = py < 0.0 ? 0.0 : py;
+    ++g->trail_count;
   }
-  return false;
 }
 
-void advance(Game *g, double seconds) {
-  if (g->state != FLIGHT)
-    return;
+static void check_stars_point(Game *g, double px, double py) {
   const Mission *m = active_mission(g);
-  if (m->target_amp > 0.0)
-    g->env_time += seconds;
-  double prev_x = g->x;
-  double next_x = g->x + vx(g) * seconds;
-
-  double final_end = 0.0, bx = 0.0;
-  bool final_blocked = false;
-  predict_trajectory(g, &final_end, &bx, &final_blocked);
-
-  // İlk yaydan ikinci yaya geçiş (zıplama platformu)
-  if (g->bounces == 0 && bx > 0.0 && next_x >= bx) {
-    if (passed_star_seg(g, prev_x, bx, 0.0, 1.0))
+  for (int i = 0; i < m->star_count && i < MAX_STARS; ++i) {
+    if (g->stars_got[i] || m->star_x[i] <= 0.0)
+      continue;
+    double dx = px - m->star_x[i];
+    double dy = py - m->star_y[i];
+    if (dx * dx + dy * dy <= 0.65 * 0.65) {
+      g->stars_got[i] = true;
+      g->stars_collected++;
       g->star_collected = true;
-    g->bounces = 1;
-    g->bounce_x = bx;
-    g->bounce_scale = BOUNCE_RESTITUTION;
-    prev_x = bx;
+    }
   }
+}
 
-  double clamped = next_x < final_end ? next_x : final_end;
-  if (g->bounces > 0) {
-    if (passed_star_seg(g, prev_x, clamped, g->bounce_x, g->bounce_scale))
-      g->star_collected = true;
-  } else {
-    if (passed_star_seg(g, prev_x, clamped, 0.0, 1.0))
-      g->star_collected = true;
+static void check_stars_seg(Game *g, double prev_x, double next_x, double x0,
+                            double vy_scale) {
+  const Mission *m = active_mission(g);
+  for (int s = 0; s < m->star_count && s < MAX_STARS; ++s) {
+    if (g->stars_got[s] || m->star_x[s] <= 0.0)
+      continue;
+    double lo = fmax(prev_x, m->star_x[s] - 0.65);
+    double hi = fmin(next_x, m->star_x[s] + 0.65);
+    if (hi < lo)
+      continue;
+    for (int i = 0; i <= 12; ++i) {
+      double sx = lo + (hi - lo) * ((double)i / 12.0);
+      double sy = seg_altitude(g, sx, x0, vy_scale);
+      double dx = sx - m->star_x[s];
+      double dy = sy - m->star_y[s];
+      if (dx * dx + dy * dy <= 0.65 * 0.65) {
+        g->stars_got[s] = true;
+        g->stars_collected++;
+        g->star_collected = true;
+        break;
+      }
+    }
   }
+}
 
-  if (next_x < final_end) {
-    g->x = next_x;
-    return;
-  }
-  g->x = final_end;
+static void finish_shot(Game *g, double final_x, double final_y, bool blocked) {
+  const Mission *m = active_mission(g);
+  g->x = final_x;
+  g->y = final_y < 0.0 ? 0.0 : final_y;
+  record_trail(g, g->x, g->y);
   double tgt = current_target(g);
-  double error = fabs(final_end - tgt);
-  g->state = final_blocked ? BLOCKED : error <= m->radius ? HIT : MISS;
+  double error = fabs(final_x - tgt);
+  g->state = blocked ? BLOCKED : error <= m->radius ? HIT : MISS;
   if (g->state == HIT) {
     const bool precise = error <= m->radius * 0.40;
-    const int stars = 1 + (precise ? 1 : 0) + (g->star_collected ? 1 : 0);
+    const bool all_stars =
+        m->star_count > 0 && g->stars_collected >= m->star_count;
+    const int stars = 1 + (precise ? 1 : 0) +
+                      (g->stars_collected > 0 ? 1 : 0);
     const int prec_bonus =
         (int)lround((1.0 - fmin(1.0, error / fmax(0.01, m->radius))) * 100.0);
-    const int shot_score = 100 + prec_bonus + (g->star_collected ? 150 : 0) +
+    const int star_bonus = g->stars_collected * 150 + (all_stars && m->star_count > 1 ? 100 : 0);
+    const int shot_score = 100 + prec_bonus + star_bonus +
                            (g->bounces > 0 ? 75 : 0) +
                            (g->count == 0 ? 50 : 0);
     g->last_shot_score = shot_score;
@@ -704,6 +957,10 @@ void advance(Game *g, double seconds) {
       g->endless_streak++;
       if (g->endless_streak > g->best_streak)
         g->best_streak = g->endless_streak;
+    } else if (g->daily_mode) {
+      g->daily_cleared = true;
+      if (shot_score > g->daily_best_score)
+        g->daily_best_score = shot_score;
     } else {
       g->cleared[g->level] = true;
       if (stars > g->best_stars[g->level])
@@ -721,6 +978,134 @@ void advance(Game *g, double seconds) {
   g->trials[g->count++] = (Trial){g->angle, g->speed, error, g->state};
 }
 
+static void advance_numerical(Game *g, double seconds) {
+  const Mission *m = active_mission(g);
+  const double grav = gravity_value(g);
+  g->sub_accum += seconds;
+  int guard = 0;
+  while (g->sub_accum >= RK2_DT - 1e-12 && g->state == FLIGHT && guard < 2500) {
+    g->sub_accum -= RK2_DT;
+    ++guard;
+    g->flight_time += RK2_DT;
+    if (m->target_amp > 0.0 || m->gate_amp > 0.0)
+      g->env_time += RK2_DT;
+    double ax1, ay1, ax2, ay2;
+    well_accel(m, grav, g->x, g->y, &ax1, &ay1);
+    double mx = g->x + g->vx_cur * 0.5 * RK2_DT;
+    double my = g->y + g->vy_cur * 0.5 * RK2_DT;
+    double mvx = g->vx_cur + ax1 * 0.5 * RK2_DT;
+    double mvy = g->vy_cur + ay1 * 0.5 * RK2_DT;
+    well_accel(m, grav, mx, my, &ax2, &ay2);
+    double nx = g->x + mvx * RK2_DT;
+    double ny = g->y + mvy * RK2_DT;
+    double nvx = g->vx_cur + ax2 * RK2_DT;
+    double nvy = g->vy_cur + ay2 * RK2_DT;
+
+    if (m->well_mu != 0.0) {
+      double dx = nx - m->well_x, dy = ny - m->well_y;
+      double d2 = dx * dx + dy * dy;
+      if (d2 <= 3.6 * 3.6)
+        g->in_well = true;
+      if (m->well_radius > 0.0 && d2 <= m->well_radius * m->well_radius) {
+        finish_shot(g, nx, ny, true);
+        return;
+      }
+    }
+    if (m->wall > 0.0 && g->x < m->wall && nx >= m->wall) {
+      double f = (m->wall - g->x) / (nx - g->x);
+      double wy = g->y + f * (ny - g->y);
+      if (wy <= m->height) {
+        finish_shot(g, m->wall, wy, true);
+        return;
+      }
+    }
+    if (m->gate_x > 0.0 && g->x < m->gate_x && nx >= m->gate_x) {
+      double f = (m->gate_x - g->x) / (nx - g->x);
+      double gy = g->y + f * (ny - g->y);
+      double glo = 0.0, ghi = 0.0;
+      current_gate_window(g, &glo, &ghi);
+      if (gy <= glo || gy >= ghi) {
+        finish_shot(g, m->gate_x, gy, true);
+        return;
+      }
+    }
+    if (nx < -0.5 || nx > 18.5 || ny > 12.0 || g->flight_time > 10.0) {
+      finish_shot(g, nx, ny, false);
+      return;
+    }
+    if (g->flight_time > 0.015 && ny <= 0.0) {
+      double f = (g->y - ny) > 1e-12 ? g->y / (g->y - ny) : 0.0;
+      double lx = g->x + f * (nx - g->x);
+      if (g->bounces == 0 && m->pad_x > 0.0 && fabs(lx - m->pad_x) <= m->pad_r) {
+        g->x = lx;
+        g->y = 0.01;
+        g->vx_cur = nvx;
+        g->vy_cur = fabs(nvy) * BOUNCE_RESTITUTION;
+        g->bounces = 1;
+        g->bounce_x = lx;
+        g->bounce_scale = BOUNCE_RESTITUTION;
+        record_trail(g, lx, 0.0);
+        check_stars_point(g, lx, 0.0);
+        continue;
+      }
+      check_stars_point(g, lx, 0.0);
+      finish_shot(g, lx, 0.0, false);
+      return;
+    }
+    g->x = nx;
+    g->y = ny;
+    g->vx_cur = nvx;
+    g->vy_cur = nvy;
+    check_stars_point(g, g->x, g->y);
+    record_trail(g, g->x, g->y);
+  }
+}
+
+void advance(Game *g, double seconds) {
+  if (g->state != FLIGHT)
+    return;
+  const Mission *m = active_mission(g);
+  if (uses_numerical_sim(m)) {
+    advance_numerical(g, seconds);
+    return;
+  }
+  if (m->target_amp > 0.0)
+    g->env_time += seconds;
+  g->flight_time += seconds;
+  double prev_x = g->x;
+  double next_x = g->x + vx(g) * seconds;
+
+  double final_end = 0.0, bx = 0.0;
+  bool final_blocked = false;
+  predict_trajectory(g, &final_end, &bx, &final_blocked);
+
+  if (g->bounces == 0 && bx > 0.0 && next_x >= bx) {
+    check_stars_seg(g, prev_x, bx, 0.0, 1.0);
+    g->bounces = 1;
+    g->bounce_x = bx;
+    g->bounce_scale = BOUNCE_RESTITUTION;
+    record_trail(g, bx, 0.0);
+    prev_x = bx;
+  }
+
+  double clamped = next_x < final_end ? next_x : final_end;
+  if (g->bounces > 0)
+    check_stars_seg(g, prev_x, clamped, g->bounce_x, g->bounce_scale);
+  else
+    check_stars_seg(g, prev_x, clamped, 0.0, 1.0);
+
+  if (next_x < final_end) {
+    g->x = next_x;
+    g->y = capsule_altitude(g, g->x);
+    g->vx_cur = vx(g);
+    g->vy_cur = vx(g) * tan(capsule_tangent(g, g->x));
+    record_trail(g, g->x, g->y);
+    return;
+  }
+  double fy = capsule_altitude(g, final_end);
+  finish_shot(g, final_end, fy, final_blocked);
+}
+
 bool tick_world(Game *g, double seconds) {
   if (!g || g->menu)
     return false;
@@ -729,7 +1114,7 @@ bool tick_world(Game *g, double seconds) {
     return true;
   }
   const Mission *m = active_mission(g);
-  if (m->target_amp > 0.0 && g->state != COMPLETE) {
+  if ((m->target_amp > 0.0 || m->gate_amp > 0.0) && g->state != COMPLETE) {
     g->env_time += seconds;
     return true;
   }

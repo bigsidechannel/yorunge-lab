@@ -17,6 +17,10 @@ enum {
   M6,
   M7,
   M8,
+  M9,
+  M10,
+  M11,
+  M12,
   LANG,
   COLOR,
   GRAV,
@@ -24,7 +28,8 @@ enum {
   REPLAY,
   CSV,
   GUIDE,
-  ENDLESS
+  ENDLESS,
+  DAILY
 };
 enum {
   STEP_NS = 10000000,
@@ -44,11 +49,13 @@ static const struct {
     {SDLK_2, M2, true},           {SDLK_3, M3, true},
     {SDLK_4, M4, true},           {SDLK_5, M5, true},
     {SDLK_6, M6, true},           {SDLK_7, M7, true},
-    {SDLK_8, M8, true},           {SDLK_L, LANG, true},
+    {SDLK_8, M8, true},           {SDLK_9, M9, true},
+    {SDLK_0, M10, true},          {SDLK_MINUS, M11, true},
+    {SDLK_EQUALS, M12, true},     {SDLK_L, LANG, true},
     {SDLK_C, COLOR, true},        {SDLK_G, GRAV, true},
     {SDLK_W, WIND, true},         {SDLK_P, REPLAY, true},
     {SDLK_E, CSV, true},          {SDLK_T, GUIDE, true},
-    {SDLK_N, ENDLESS, true},
+    {SDLK_N, ENDLESS, true},      {SDLK_D, DAILY, true},
 };
 static const struct {
   MtGamepadButton button;
@@ -68,6 +75,7 @@ enum {
 
 MtResult controls_init(Controls *c, uint64_t start_ns) {
   *c = (Controls){.last_ns = start_ns};
+  mt_replay_init(&c->replay, UINT64_C(0x594f52554e474532));
   MtResult result = mt_input_create(STEP_NS, &c->input);
   for (unsigned i = 0; result == MT_SUCCESS && i < BINDINGS; ++i)
     result = mt_input_bind(c->input, bindings[i].key, bindings[i].action);
@@ -75,6 +83,14 @@ MtResult controls_init(Controls *c, uint64_t start_ns) {
     result = mt_input_bind_gamepad(c->input, pad_bindings[i].button,
                                    pad_bindings[i].action);
   return result;
+}
+
+void controls_shutdown(Controls *c) {
+  if (!c)
+    return;
+  mt_replay_free(&c->replay);
+  mt_input_destroy(c->input);
+  c->input = NULL;
 }
 
 static uint64_t game_time(const Controls *c, uint64_t now) {
@@ -100,6 +116,7 @@ MtResult controls_key(Controls *c, SDL_Keycode key, bool repeat,
   result = mt_input_push(c->input, (MtKeyEvent){time, key, false});
   if (result != MT_SUCCESS)
     return result;
+  (void)mt_replay_push(&c->replay, (MtKeyEvent){time, key, true});
   c->order[(c->head + c->count) % CAPACITY] = bindings[i].action;
   ++c->count;
   return MT_SUCCESS;
@@ -175,7 +192,7 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         reset_mission(game);
       else if (action == FILTER)
         cycle_speed_filter(game);
-      else if (action >= M1 && action <= M8)
+      else if (action >= M1 && action <= M12)
         select_mission(game, (int)(action - M1));
       else if (action == LANG)
         toggle_language(game);
@@ -193,6 +210,8 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         toggle_guide(game);
       else if (action == ENDLESS)
         start_endless(game, 0);
+      else if (action == DAILY)
+        start_daily(game, 0);
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));
@@ -201,4 +220,53 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
       dirty = true;
   }
   return dirty;
+}
+
+bool controls_save_replay(const Controls *c, const char *path) {
+  if (!c || !path || !path[0])
+    return false;
+  return mt_replay_save(&c->replay, path) == MT_SUCCESS;
+}
+
+bool controls_replay_file(const char *path, Game *out_game,
+                          size_t *out_events) {
+  if (!path || !path[0] || !out_game)
+    return false;
+  MtReplayLog log = {0};
+  if (mt_replay_load(path, &log) != MT_SUCCESS)
+    return false;
+  Controls sim = {0};
+  if (controls_init(&sim, 0) != MT_SUCCESS) {
+    mt_replay_free(&log);
+    return false;
+  }
+  Game g = game_start();
+  uint64_t now = 0;
+  for (size_t i = 0; i < log.count; ++i) {
+    const uint64_t t = log.events[i].time_ns;
+    while (now + MAX_FRAME_NS < t) {
+      now += MAX_FRAME_NS;
+      controls_frame(&sim, &g, now, false);
+    }
+    if (controls_key(&sim, (SDL_Keycode)log.events[i].key, false, t) !=
+        MT_SUCCESS) {
+      controls_shutdown(&sim);
+      mt_replay_free(&log);
+      return false;
+    }
+    if (t > now) {
+      now = t;
+      controls_frame(&sim, &g, now, false);
+    }
+  }
+  for (int i = 0; i < 80; ++i) {
+    now += MAX_FRAME_NS;
+    controls_frame(&sim, &g, now, false);
+  }
+  *out_game = g;
+  if (out_events)
+    *out_events = log.count;
+  controls_shutdown(&sim);
+  mt_replay_free(&log);
+  return true;
 }

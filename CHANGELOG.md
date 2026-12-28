@@ -2,6 +2,27 @@
 
 ## Yayımlanmamış
 
+## 2.0.0 — 2026-12-28
+
+2B çekim kuyusu fiziği (RK2), 12 görevlik tam kampanya, çoklu yıldız, hareketli kapı, günlük meydan okuma, `MtReplayLog` tekrar kaydı, çift GPU parçacık havuzu ve `mathot` motorlu CI:
+
+- **2B Çekim kuyusu ve 12 görevlik kampanya (`src/game.c`)**: Çekici gezegen
+  sapanı (`Görev 9 · Çekim Sapanı`), itici çekirdek (`Görev 10 · İtici Çekirdek`),
+  dikey hareketli yörünge kapısı (`Görev 11 · Asansör Geçit`) ve sekme + çekim
+  kuyusu + hareketli hedef finali (`Görev 12 · Yörünge Ustası`) eklendi.
+  Görev başına 1–3 toplanabilir enerji yıldızı ve canlı uçuş telemetrisi eklendi.
+- **Günlük Meydan Okuma (`D` tuşu / menü düğmesi)**: Tarihe göre deterministik
+  çözülebilir günlük görev ve `YL4` profil kaydı (`YL1`/`YL2`/`YL3` uyumlu).
+- **Deterministik tekrar kaydı (`MtReplayLog`, `K`/`V`)**: `mathot` `net_replay.h`
+  ile zaman damgalı girdiler `yorunge_replay.mtrep` olarak kaydedilip baştan
+  birebir doğrulanabilir.
+- **Çift GPU parçacık havuzu ve `MtAudioMixer`**: İtici izi ve patlama/yıldız/
+  çekim parıltısı ayrı `MtParticlePool2` havuzlarında çizilir; `well.wav` ve
+  `fanfare.wav` `MtAudioMixer` SFX kanalıyla çalınır.
+- **Çift işli GitHub Actions CI**: Herkese açık depoda hem bağımsız prototip
+  hem de `mathot 1.43.0` motorlu derleme (`ctest` + `offscreen` `llvmpipe`
+  `--smoke`) otomatik sınanır.
+
 ## 1.5.0 — 2026-12-28
 
 Fareyle sürükle-bırak nişan alma, zıplama platformu (sekme), hareketli hedef, 8 görevlik kampanya ve sonsuz rastgele görev modu:

@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
+    name: Prototype (standalone)
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
@@ -19,9 +20,29 @@ jobs:
           test "$(git -c safe.directory="$PWD" rev-parse HEAD:external/mathot)" = 63af0a56847663a0f2ec8751777b2ee21e28bd08
       - run: python3 scripts/belge-kontrol.py
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-      - run: cmake --build build
-      - run: ctest --test-dir build --output-on-failure
+      - run: cmake --build build -j1
+      - run: ctest --test-dir build -j1 --output-on-failure
       - run: ./build/matematik --smoke
         env:
           SDL_VIDEO_DRIVER: offscreen
           VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+
+  engine:
+    name: Engine (mathot 1.43.0)
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - run: dnf install -y git python3 gcc gcc-c++ cmake ninja-build glslc SDL3-devel vulkan-loader-devel mesa-vulkan-drivers cairo-devel pkgconf-pkg-config dejavu-sans-fonts
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+          persist-credentials: false
+      - run: cmake -S . -B build-engine -G Ninja -DCMAKE_BUILD_TYPE=Debug -DYORUNGE_MATHOT=ON -DYORUNGE_AUDIO_TESTS=ON
+      - run: cmake --build build-engine -j1
+      - run: ctest --test-dir build-engine -j1 --output-on-failure
+      - run: ./build-engine/matematik --engine-version
+      - run: ./build-engine/matematik --smoke
+        env:
+          SDL_VIDEO_DRIVER: offscreen
+          VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          SDL_AUDIO_DRIVER: dummy

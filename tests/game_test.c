@@ -202,7 +202,8 @@ int main(void) {
         g.speed >= 8 && g.speed <= 13);
   CHECK(launch_button_hit(960.0, 480.0) && !launch_button_hit(100.0, 100.0));
   CHECK(menu_hit_mission(150.0, 240.0) == 0 &&
-        menu_hit_mission(900.0, 135.0) == LEVELS);
+        menu_hit_mission(700.0, 135.0) == LEVELS &&
+        menu_hit_mission(950.0, 135.0) == LEVELS + 1);
   /* Sonsuz mod: 10 ardisik rastgele gorev hepsi cozulebilir ve seri artar */
   CHECK(start_endless(&g, UINT64_C(424242)));
   for (int k = 0; k < 10; ++k) {
@@ -229,6 +230,70 @@ int main(void) {
   CHECK(game_save_profile(&g, profile_path));
   Game loaded3 = game_start();
   CHECK(game_load_profile(&loaded3, profile_path) && loaded3.best_streak == 10);
+  remove(profile_path);
+
+  /* v2.0.0: Cekim sapani (M9), itici cekirdek (M10), asansor gecit (M11), final (M12), Gunluk mod ve YL4 */
+  g = game_start();
+  select_mission(&g, 8); /* M9: Cekim sapani */
+  adjust(&g, 42 - g.angle, 10 - g.speed);
+  CHECK(range(&g) < 10.2); /* Kuyusuz menzil 10m altinda */
+  double px_c[128], py_c[128], pred_end = 0.0;
+  bool pred_blk = false;
+  g.show_guide = true;
+  int pn = predict_curve(&g, px_c, py_c, 128, &pred_end, &pred_blk);
+  CHECK(pn > 10 && !pred_blk && pred_end > 12.5);
+  launch(&g);
+  advance(&g, 10.0);
+  CHECK(g.state == HIT && g.in_well && g.stars_collected == 2 &&
+        g.trail_count > 5 && g.x > 12.5);
+
+  select_mission(&g, 9); /* M10: Itici cekirdek */
+  adjust(&g, 54 - g.angle, 11 - g.speed);
+  launch(&g);
+  advance(&g, 10.0);
+  CHECK(g.state == HIT && g.in_well && g.x > 14.5);
+
+  select_mission(&g, 10); /* M11: Asansor gecit */
+  double glo0 = 0.0, ghi0 = 0.0, glo1 = 0.0, ghi1 = 0.0;
+  current_gate_window(&g, &glo0, &ghi0);
+  CHECK(tick_world(&g, 1.0));
+  current_gate_window(&g, &glo1, &ghi1);
+  CHECK(fabs(glo1 - glo0) > 0.4 && fabs((ghi1 - glo1) - (ghi0 - glo0)) < 1e-9);
+
+  select_mission(&g, 11); /* M12: Yorunge ustasi (sekme + cekim kuyusu) */
+  adjust(&g, 38 - g.angle, 8 - g.speed);
+  launch(&g);
+  advance(&g, 10.0);
+  CHECK(g.bounces == 1 && g.in_well && g.x > 13.8);
+
+  /* Gunluk meydan okuma: ayni tarih deterministik, cozulebilir ve YL4 kaydi */
+  CHECK(start_daily(&g, 20261228u) && g.daily_mode && g.daily_date == 20261228u);
+  double daily_target = active_mission(&g)->target;
+  Game g_same = game_start();
+  CHECK(start_daily(&g_same, 20261228u) &&
+        fabs(active_mission(&g_same)->target - daily_target) < 1e-9);
+  bool daily_won = false;
+  for (int spd = 8; spd <= 13 && !daily_won; ++spd) {
+    for (int ang = 20; ang <= 70 && !daily_won; ++ang) {
+      Game pr = g;
+      pr.angle = ang;
+      pr.speed = spd;
+      launch(&pr);
+      advance(&pr, 10.0);
+      if (pr.state == HIT) {
+        adjust(&g, ang - g.angle, spd - g.speed);
+        launch(&g);
+        advance(&g, 10.0);
+        daily_won = (g.state == HIT);
+      }
+    }
+  }
+  CHECK(daily_won && g.daily_cleared && g.daily_best_score > 0);
+  CHECK(game_save_profile(&g, profile_path));
+  Game loaded4 = game_start();
+  CHECK(game_load_profile(&loaded4, profile_path) &&
+        loaded4.daily_date == 20261228u && loaded4.daily_cleared &&
+        loaded4.daily_best_score == g.daily_best_score);
   remove(profile_path);
 
   /* v1.2.0: Parabol analitigi (tepe noktasi ve ucus suresi) */

@@ -69,9 +69,29 @@ static void key(Game *g, SDL_Keycode code, bool repeat) {
     if (!repeat)
       toggle_guide(g);
     break;
+  case SDLK_9:
+    if (!repeat)
+      select_mission(g, 8);
+    break;
+  case SDLK_0:
+    if (!repeat)
+      select_mission(g, 9);
+    break;
+  case SDLK_MINUS:
+    if (!repeat)
+      select_mission(g, 10);
+    break;
+  case SDLK_EQUALS:
+    if (!repeat)
+      select_mission(g, 11);
+    break;
   case SDLK_N:
     if (!repeat)
       start_endless(g, 0);
+    break;
+  case SDLK_D:
+    if (!repeat)
+      start_daily(g, 0);
     break;
   case SDLK_L:
     if (!repeat)

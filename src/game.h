@@ -3,40 +3,49 @@
 #include <stdbool.h>
 #include <stdint.h>
 /** @file game.h
- * @brief Parabolik uçuş matematiği, 8 görev, sekme platformu, hareketli hedef,
- * sonsuz mod, fare nişanı ve deney geçmişi.
+ * @brief Parabolik ve çekim kuyulu 2B uçuş fiziği, 12 görevlik kampanya,
+ * hareketli kapı/hedef, sekme platformu, çoklu yıldız, günlük/sonsuz mod ve
+ * deney geçmişi.
  */
 enum {
-  LEVELS = 8,   /**< Kampanya görev sayısı. */
-  HISTORY = 12, /**< Grafikte saklanan en son atış sayısı. */
+  LEVELS = 12,    /**< Kampanya görev sayısı. */
+  HISTORY = 12,   /**< Grafikte saklanan en son atış sayısı. */
+  MAX_STARS = 3,  /**< Görev başına en fazla toplanabilir enerji yıldızı. */
+  TRAIL_MAX = 256 /**< Canlı uçuş izi nokta kapasitesi. */
 };
-/** @brief Bir görevin sabit coğrafyası, kapısı, sekme platformu, yıldızı ve ortamı. */
+/** @brief Bir görevin coğrafyası, kapısı, çekim kuyusu, yıldızları ve ortamı. */
 typedef struct {
-  const char *name;     /**< Türkçe görev adı. */
-  const char *name_en;  /**< İngilizce görev adı. */
-  double target;        /**< Hedef merkezi x konumu (m). */
-  double radius;        /**< İsabet yarıçapı (m). */
-  double wall;          /**< Alt engel x konumu (m); 0 ise engel yok. */
-  double height;        /**< Alt engel yüksekliği (m). */
-  double gate_x;        /**< Yörünge kapısı x konumu (m); 0 ise kapı yok. */
-  double gate_lo;       /**< Kapı alt geçiş yüksekliği (m). */
-  double gate_hi;       /**< Kapı üst geçiş yüksekliği (m). */
-  double star_x;        /**< Bonus enerji yıldızı x konumu (m); 0 ise yok. */
-  double star_y;        /**< Bonus enerji yıldızı y konumu (m). */
-  int default_gravity;  /**< Görev varsayılan yerçekimi: 0=Dünya, 1=Mars, 2=Ay. */
-  int default_wind;     /**< Görev varsayılan rüzgarı: -1, 0, +1 m/s. */
-  double pad_x;         /**< Zıplama platformu x konumu (m); 0 ise yok. */
-  double pad_r;         /**< Zıplama platformu yarı genişliği (m). */
-  double target_amp;    /**< Hareketli hedef salınım genliği (m); 0 ise sabit. */
+  const char *name;            /**< Türkçe görev adı. */
+  const char *name_en;         /**< İngilizce görev adı. */
+  double target;               /**< Hedef merkezi x konumu (m). */
+  double radius;               /**< İsabet yarıçapı (m). */
+  double wall;                 /**< Alt engel x konumu (m); 0 ise yok. */
+  double height;               /**< Alt engel yüksekliği (m). */
+  double gate_x;               /**< Yörünge kapısı x konumu (m); 0 ise yok. */
+  double gate_lo;              /**< Kapı alt geçiş yüksekliği (m). */
+  double gate_hi;              /**< Kapı üst geçiş yüksekliği (m). */
+  double gate_amp;             /**< Hareketli kapı dikey salınım genliği (m). */
+  int star_count;              /**< Toplanabilir yıldız sayısı [0..MAX_STARS]. */
+  double star_x[MAX_STARS];    /**< Yıldız x konumları (m). */
+  double star_y[MAX_STARS];    /**< Yıldız y konumları (m). */
+  int default_gravity;         /**< 0=Dünya, 1=Mars, 2=Ay. */
+  int default_wind;            /**< -1, 0, +1 m/s. */
+  double pad_x;                /**< Zıplama platformu x konumu (m); 0 ise yok. */
+  double pad_r;                /**< Zıplama platformu yarı genişliği (m). */
+  double target_amp;           /**< Hareketli hedef salınım genliği (m). */
+  double well_x;               /**< Çekim kuyusu x konumu (m). */
+  double well_y;               /**< Çekim kuyusu y konumu (m). */
+  double well_mu;              /**< >0 çekici gezegen, <0 itici çekirdek, 0 yok. */
+  double well_radius;          /**< Çekirdek çarpışma yarıçapı (m). */
 } Mission;
 /** @brief Oyunun ayrık durumları. */
 typedef enum {
   AIM,      /**< Nişan alma; açı ve hız ayarlanır. */
-  FLIGHT,   /**< Kapsül parabol üzerinde ilerler. */
-  MISS,     /**< Hedef dışında zemine indi. */
-  BLOCKED,  /**< Engel veya yörünge kapısı sütununa çarptı. */
+  FLIGHT,   /**< Kapsül uçuşta. */
+  MISS,     /**< Hedef dışında zemine indi veya alandan çıktı. */
+  BLOCKED,  /**< Engel, kapı sütunu veya gezegen çekirdeğine çarptı. */
   HIT,      /**< İniş bölgesine isabet etti. */
-  COMPLETE, /**< Tüm görevler tamamlandı. */
+  COMPLETE, /**< Tüm kampanya görevleri tamamlandı. */
 } State;
 /** @brief Tek bir tamamlanmış atışın deney kaydı. */
 typedef struct {
@@ -57,6 +66,13 @@ typedef struct {
   int angle;                   /**< Seçili açı [20, 70] derece. */
   int speed;                   /**< Seçili hız [8, 13] m/s. */
   double x;                    /**< Kapsülün yatay konumu (m). */
+  double y;                    /**< Kapsülün dikey konumu (m). */
+  double vx_cur, vy_cur;       /**< Anlık hız bileşenleri (m/s). */
+  double flight_time;          /**< Mevcut uçuşta geçen süre (s). */
+  double sub_accum;            /**< RK2 alt adım birikimi (s). */
+  int trail_count;             /**< Kaydedilen uçuş izi nokta sayısı. */
+  double trail_x[TRAIL_MAX];   /**< Uçuş izi x noktaları (m). */
+  double trail_y[TRAIL_MAX];   /**< Uçuş izi y noktaları (m). */
   State state;                 /**< Güncel durum. */
   int count;                   /**< Mevcut görevdeki kayıtlı atış sayısı. */
   Trial trials[HISTORY];       /**< Son HISTORY atış kaydı. */
@@ -67,15 +83,22 @@ typedef struct {
   int gravity_mode;            /**< 0=Dünya (10.0), 1=Mars (3.71), 2=Ay (1.62). */
   int wind_level;              /**< Yatay rüzgar: -1, 0, +1 m/s. */
   bool show_guide;             /**< Nişan öngörü yayı açık mı? */
-  bool star_collected;         /**< Bu atışta bonus yıldız toplandı mı? */
+  bool star_collected;         /**< Bu atışta en az bir yıldız toplandı mı? */
+  bool stars_got[MAX_STARS];   /**< Hangi yıldızların toplandığı. */
+  int stars_collected;         /**< Bu atışta toplanan yıldız adedi. */
+  bool in_well;                /**< Kapsül çekim kuyusu alanına girdi mi? */
   int bounces;                 /**< Bu atıştaki zıplama sayısı (0 veya 1). */
   double bounce_x;             /**< Zıplamanın gerçekleştiği x konumu (m). */
   double bounce_scale;         /**< Zıplama sonrası dikey hız katsayısı. */
-  double env_time;             /**< Hareketli hedef salınım saati (s). */
+  double env_time;             /**< Hareketli hedef/kapı salınım saati (s). */
   bool endless_mode;           /**< Sonsuz rastgele görev modu etkin mi? */
-  Mission endless_mission;     /**< Üretilen güncel sonsuz görev. */
+  bool daily_mode;             /**< Günlük meydan okuma modu etkin mi? */
+  uint32_t daily_date;         /**< Günlük meydan okuma tarihi YYYYMMDD. */
+  bool daily_cleared;          /**< Güncel günlük görev tamamlandı mı? */
+  int daily_best_score;        /**< Güncel günlük görev en iyi puanı. */
+  Mission custom_mission;      /**< Sonsuz veya günlük modda üretilen görev. */
   uint64_t endless_seed;       /**< Deterministik sonsuz mod üreteç durumu. */
-  int endless_streak;          /**< Sonsuz moddaki güncel art arda isabet serisi. */
+  int endless_streak;          /**< Sonsuz moddaki güncel seri. */
   int best_streak;             /**< Profildeki en iyi sonsuz seri. */
   bool dragging_aim;           /**< Fareyle nişan sürükleme etkin mi? */
   double drag_px, drag_py;     /**< Fare nişan ucunun 1200x720 tuval konumu. */
@@ -87,10 +110,12 @@ typedef struct {
 } Game;
 /** @brief Kampanya görev tablosu. */
 extern const Mission missions[LEVELS];
-/** @brief Etkin görevi (kampanya veya sonsuz mod) döndürür. */
+/** @brief Etkin görevi (kampanya, sonsuz veya günlük) döndürür. */
 const Mission *active_mission(const Game *g);
 /** @brief Hareketli hedef dahil anlık hedef x konumunu döndürür (m). */
 double current_target(const Game *g);
+/** @brief Hareketli kapı dahil anlık geçiş penceresini [out_lo, out_hi] döndürür. */
+void current_gate_window(const Game *g, double *out_lo, double *out_hi);
 /** @brief İlk görevi temiz deney ve varsayılan nişanla başlatır. */
 Game game_start(void);
 /** @brief Nişanda açıyı ve hızı, menüde seçili görevi değiştirir. */
@@ -99,9 +124,7 @@ void adjust(Game *g, int angle, int speed);
 void launch(Game *g);
 /** @brief Uçuş sırasında kapsülü verilen saniye kadar ilerletir. */
 void advance(Game *g, double seconds);
-/** @brief Hareketli hedef saatini ve uçuşu birlikte ilerletir; görünüm
- * değiştiyse true döner.
- */
+/** @brief Hareketli hedef/kapı saatini ve uçuşu birlikte ilerletir. */
 bool tick_world(Game *g, double seconds);
 /** @brief Ana menüyü açar veya kapatır. Uçuş sırasında etkisizdir. */
 void toggle_menu(Game *g);
@@ -109,13 +132,13 @@ void toggle_menu(Game *g);
 void select_mission(Game *g, int level);
 /** @brief Verilen tohumla çözülebilir sonsuz rastgele görev modunu başlatır. */
 bool start_endless(Game *g, uint64_t seed);
+/** @brief Verilen tarih (YYYYMMDD, 0=bugün) için Günlük Meydan Okumayı başlatır. */
+bool start_daily(Game *g, uint32_t yyyymmdd);
 /** @brief Mevcut görevi temiz deney kaydıyla sıfırlar. */
 void reset_mission(Game *g);
 /** @brief 1200x720 tuvalindeki fare konumundan açı ve hızı hesaplar. */
 bool aim_from_screen(Game *g, double px, double py);
-/** @brief Menüde tıklanan görev dizinini [0, LEVELS), sonsuz mod için LEVELS
- * veya dışındaysa -1 döndürür.
- */
+/** @brief Menüde tıklanan görev [0, LEVELS), sonsuz=LEVELS, günlük=LEVELS+1, yok=-1. */
 int menu_hit_mission(double px, double py);
 /** @brief Tıklama sağ paneldeki fırlat düğmesinin içindeyse true döner. */
 bool launch_button_hit(double px, double py);
@@ -139,9 +162,9 @@ double gravity_value(const Game *g);
 bool replay_last_shot(Game *g);
 /** @brief Mevcut görev deney geçmişini CSV dosyasına aktarır. */
 bool game_export_csv(const Game *g, const char *path);
-/** @brief Profil dosyasını (YL3) kaydeder. */
+/** @brief Profil dosyasını (YL4) kaydeder. */
 bool game_save_profile(const Game *g, const char *path);
-/** @brief Profil dosyasını (YL3, YL2 veya YL1) yükler; bozuksa durumu korur. */
+/** @brief Profil dosyasını (YL4, YL3, YL2 veya YL1) yükler; bozuksa korur. */
 bool game_load_profile(Game *g, const char *path);
 /** @brief Etkin hız filtresine uyan atışların örneklem ve ortalama hatasını döndürür. */
 TrialStats trial_stats(const Game *g);
@@ -151,11 +174,11 @@ double slope(const Game *g);
 double curvature(const Game *g);
 /** @brief İlk yayda yatay x uzaklığındaki teorik yüksekliği döndürür (m). */
 double altitude(const Game *g, double x);
-/** @brief Zıplama dahil kapsülün x konumundaki yüksekliğini döndürür (m). */
+/** @brief Zıplama veya çekim kuyusu dahil kapsülün x/güncel yüksekliğini döndürür. */
 double capsule_altitude(const Game *g, double x);
 /** @brief İlk yayda x konumundaki parabol teğet açısını radyan cinsinden döndürür. */
 double tangent_angle(const Game *g, double x);
-/** @brief Zıplama dahil kapsülün x konumundaki teğet açısını döndürür (rad). */
+/** @brief Zıplama veya çekim kuyusu dahil kapsülün teğet açısını döndürür (rad). */
 double capsule_tangent(const Game *g, double x);
 /** @brief Engelsiz ilk yay uçuşunun yatay menzilini metre cinsinden döndürür. */
 double range(const Game *g);
@@ -171,9 +194,10 @@ typedef struct {
 ParabolaAnalytics game_parabola_analytics(const Game *g);
 /** @brief İlk yayda engel, kapı veya zeminle ilk temasın x konumunu döndürür (m). */
 double stop_x(const Game *g);
-/** @brief Zıplama platformu dahil nihai durma x konumunu, sekme noktasını ve
- * engel çarpmasını hesaplar.
- */
+/** @brief Zıplama platformu dahil analitik durma konumunu hesaplar. */
 void predict_trajectory(const Game *g, double *out_end, double *out_bounce_x,
                         bool *out_blocked);
+/** @brief Çekim kuyusu ve sekme dahil öngörü eğrisinin noktalarını üretir. */
+int predict_curve(const Game *g, double *out_x, double *out_y, int cap,
+                  double *out_end_x, bool *out_blocked);
 #endif

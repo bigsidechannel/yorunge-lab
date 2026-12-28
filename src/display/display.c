@@ -38,7 +38,12 @@ MtResult display_open(Display *d) {
   if (result != MT_SUCCESS)
     return result;
   result = mt_particles2_create(
-      (MtParticleConfig){DISPLAY_MAX_PARTICLES, UINT64_C(0x594f52554e4745)},
+      (MtParticleConfig){DISPLAY_MAX_THRUST, UINT64_C(0x54485255535432)},
+      &d->thrust_particles);
+  if (result != MT_SUCCESS)
+    return result;
+  result = mt_particles2_create(
+      (MtParticleConfig){DISPLAY_MAX_BURST, UINT64_C(0x594f52554e4745)},
       &d->particles);
   if (result != MT_SUCCESS)
     return result;
@@ -56,6 +61,8 @@ MtResult display_open(Display *d) {
 }
 
 void display_close(Display *d) {
+  if (d->thrust_particles)
+    mt_particles2_destroy(d->thrust_particles);
   if (d->particles)
     mt_particles2_destroy(d->particles);
   if (d->glow_texture.id)
@@ -112,16 +119,19 @@ bool display_window_to_canvas(const Display *d, SDL_WindowID win_id, float wx,
 }
 
 bool display_fx_step(Display *d, const Game *game, State prev_state,
-                     bool prev_star, int prev_bounces, uint64_t dt_ns) {
-  if (!d || !d->particles || !game)
+                     int prev_stars, int prev_bounces, bool prev_in_well,
+                     uint64_t dt_ns) {
+  if (!d || !d->particles || !d->thrust_particles || !game)
     return false;
   if (game->menu) {
+    mt_particles2_clear(d->thrust_particles);
     mt_particles2_clear(d->particles);
     d->cam_rig.trauma = 0.0f;
     return false;
   }
   const Mission *m = active_mission(game);
   const MtVec2 cap = game_to_world(game->x, capsule_altitude(game, game->x));
+
   if (prev_state != FLIGHT && game->state == FLIGHT) {
     (void)mt_camera_rig2_shake(&d->cam_rig, 0.18f);
     d->particle_tint = (MtColor){1.0f, 0.72f, 0.44f, 1.0f};
@@ -150,10 +160,29 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
     };
     (void)mt_particles2_burst(d->particles, bounce_burst, 26, NULL);
   }
-  if (!prev_star && game->star_collected && m->star_x > 0.0) {
+  if (!prev_in_well && game->in_well && m->well_mu != 0.0) {
+    d->particle_tint = m->well_mu > 0.0 ? (MtColor){0.72f, 0.45f, 1.0f, 1.0f}
+                                        : (MtColor){1.0f, 0.42f, 0.85f, 1.0f};
+    const MtEmitter2 well_shimmer = {
+        .origin = cap,
+        .velocity_min = {-80.0f, -80.0f},
+        .velocity_max = {80.0f, 80.0f},
+        .acceleration = {0.0f, 0.0f},
+        .lifetime_min_ns = UINT64_C(240000000),
+        .lifetime_max_ns = UINT64_C(480000000),
+        .size = 11.0f,
+    };
+    (void)mt_particles2_burst(d->particles, well_shimmer, 20, NULL);
+  }
+  if (game->stars_collected > prev_stars) {
     d->particle_tint = (MtColor){1.0f, 0.88f, 0.30f, 1.0f};
+    MtVec2 origin = cap;
+    for (int i = 0; i < m->star_count && i < MAX_STARS; ++i) {
+      if (game->stars_got[i] && m->star_x[i] > 0.0)
+        origin = game_to_world(m->star_x[i], m->star_y[i]);
+    }
     const MtEmitter2 star_burst = {
-        .origin = game_to_world(m->star_x, m->star_y),
+        .origin = origin,
         .velocity_min = {-125.0f, -125.0f},
         .velocity_max = {125.0f, 125.0f},
         .acceleration = {0.0f, -60.0f},
@@ -212,18 +241,45 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
       .acceleration = {0.0f, -45.0f},
       .lifetime_min_ns = UINT64_C(140000000),
       .lifetime_max_ns = UINT64_C(300000000),
-      .size = 10.0f,
-      .emit_interval_ns = UINT64_C(18000000),
+      .size = 9.0f,
+      .emit_interval_ns = UINT64_C(16000000),
   };
-  (void)mt_particles2_step(d->particles,
+  (void)mt_particles2_step(d->thrust_particles,
                            game->state == FLIGHT ? &trail : NULL, dt_ns);
+  (void)mt_particles2_step(d->particles, NULL, dt_ns);
   MtCamera2 unused = {0};
   const float dt = (float)((double)dt_ns * 1e-9);
   (void)mt_camera_rig2_step(&d->cam_rig,
                             (MtCameraFollowSpec){{0.0f, 0.0f}, 12.0f, dt},
                             &unused);
-  return mt_particles2_stats(d->particles).alive > 0 ||
+  return mt_particles2_stats(d->thrust_particles).alive > 0 ||
+         mt_particles2_stats(d->particles).alive > 0 ||
          d->cam_rig.trauma > 0.001f;
+}
+
+static void append_pool_sprites(const MtParticlePool2 *pool, MtTexture tex,
+                                MtColor tint, MtSprite *batch,
+                                size_t *sprite_count, size_t max_total) {
+  size_t pcount = 0;
+  const MtParticle2 *items = pool ? mt_particles2_items(pool, &pcount) : NULL;
+  if (!items || !pcount || !tex.id)
+    return;
+  for (size_t i = 0; i < pcount && *sprite_count < max_total; ++i) {
+    const float life =
+        items[i].lifetime_ns > 0
+            ? 1.0f - (float)((double)items[i].age_ns /
+                             (double)items[i].lifetime_ns)
+            : 0.0f;
+    if (life <= 0.0f)
+      continue;
+    const float sz = items[i].size * (0.45f + 0.55f * life);
+    batch[(*sprite_count)++] = (MtSprite){
+        .texture = tex,
+        .center = items[i].position,
+        .size = {sz, sz},
+        .tint = {tint.r, tint.g, tint.b, life * 0.9f},
+    };
+  }
 }
 
 MtResult display_present(Display *d, bool *retry, MtImage *capture) {
@@ -240,30 +296,11 @@ MtResult display_present(Display *d, bool *retry, MtImage *capture) {
   batch[0] = (MtSprite){
       .texture = d->texture, .size = {WIDTH, HEIGHT}, .tint = {1, 1, 1, 1}};
   size_t sprite_count = 1;
-  size_t pcount = 0;
-  const MtParticle2 *items =
-      d->particles ? mt_particles2_items(d->particles, &pcount) : NULL;
-  if (items && pcount > 0 && d->glow_texture.id) {
-    if (pcount > DISPLAY_MAX_PARTICLES)
-      pcount = DISPLAY_MAX_PARTICLES;
-    for (size_t i = 0; i < pcount; ++i) {
-      const float life =
-          items[i].lifetime_ns > 0
-              ? 1.0f - (float)((double)items[i].age_ns /
-                               (double)items[i].lifetime_ns)
-              : 0.0f;
-      if (life <= 0.0f)
-        continue;
-      const float sz = items[i].size * (0.45f + 0.55f * life);
-      batch[sprite_count++] = (MtSprite){
-          .texture = d->glow_texture,
-          .center = items[i].position,
-          .size = {sz, sz},
-          .tint = {d->particle_tint.r, d->particle_tint.g, d->particle_tint.b,
-                   life * 0.9f},
-      };
-    }
-  }
+  append_pool_sprites(d->thrust_particles, d->glow_texture,
+                      (MtColor){1.0f, 0.72f, 0.42f, 1.0f}, batch, &sprite_count,
+                      1 + DISPLAY_MAX_PARTICLES);
+  append_pool_sprites(d->particles, d->glow_texture, d->particle_tint, batch,
+                      &sprite_count, 1 + DISPLAY_MAX_PARTICLES);
   MtRenderer *r = d->renderer;
   MtResult result = mt_renderer_sprites(r, cam, batch, sprite_count);
   if (result != MT_SUCCESS)

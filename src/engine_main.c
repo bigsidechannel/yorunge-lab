@@ -115,6 +115,17 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
         if (event.key.key == SDLK_S && !event.key.repeat) {
           const bool muted = sound_toggle_mute(sound);
           SDL_Log("Ses: %s", muted ? "kapalı" : "açık");
+        } else if (event.key.key == SDLK_K && !event.key.repeat) {
+          const bool saved = controls_save_replay(controls, "yorunge_replay.mtrep");
+          SDL_Log("Tekrar kaydı: %s", saved ? "yorunge_replay.mtrep" : "hata");
+        } else if (event.key.key == SDLK_V && !event.key.repeat) {
+          Game replayed = {0};
+          size_t ev_count = 0;
+          if (controls_replay_file("yorunge_replay.mtrep", &replayed, &ev_count))
+            SDL_Log("Tekrar doğrulandı: %zu olay, görev=%d, puan=%d", ev_count,
+                    replayed.level + 1, replayed.total_score);
+          else
+            SDL_Log("Tekrar dosyası bulunamadı veya geçersiz");
         } else if (controls_key(controls, event.key.key, event.key.repeat,
                                 event.key.timestamp) != MT_SUCCESS) {
           ok = false;
@@ -159,6 +170,9 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
             int hit = menu_hit_mission(px, py);
             if (hit == LEVELS) {
               start_endless(&game, 0);
+              redraw = true;
+            } else if (hit == LEVELS + 1) {
+              start_daily(&game, 0);
               redraw = true;
             } else if (hit >= 0) {
               select_mission(&game, hit);
@@ -214,17 +228,20 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
                               : 0;
       last_fx_ns = now_ns;
       const State before = game.state;
-      const bool before_star = game.star_collected;
+      const int before_stars = game.stars_collected;
       const int before_bounces = game.bounces;
+      const bool before_well = game.in_well;
       redraw |= controls_frame(controls, &game, now_ns, minimized);
       if (game.bounces > before_bounces)
         sound_on_bounce(sound);
-      if (!before_star && game.star_collected)
+      if (!before_well && game.in_well)
+        sound_on_well(sound);
+      if (game.stars_collected > before_stars)
         sound_on_star(sound);
       sound_on_transition(sound, before, game.state);
       sound_collect(sound);
-      if (!minimized && display_fx_step(d, &game, before, before_star,
-                                        before_bounces, dt_ns))
+      if (!minimized && display_fx_step(d, &game, before, before_stars,
+                                        before_bounces, before_well, dt_ns))
         retry = true;
     }
     if (minimized) {
@@ -287,7 +304,7 @@ int main(int argc, char **argv) {
   if (!ok)
     SDL_Log("Oyun döngüsü tamamlanamadı");
   sound_close(&sound);
-  mt_input_destroy(controls.input);
+  controls_shutdown(&controls);
   display_close(&display);
   return ok ? 0 : 1;
 }
