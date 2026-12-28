@@ -4,7 +4,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 typedef struct {
-  int bg, panel, grid, ink, dim, mint, amber, blue;
+  int bg, panel, grid, ink, dim, mint, amber, blue, gold;
 } Palette;
 static Palette active_palette(const Game *g) {
   if (g->color_mode == 1) {
@@ -18,6 +18,7 @@ static Palette active_palette(const Game *g) {
         .mint = 0x00e5ff,
         .amber = 0xffea00,
         .blue = 0x9cb8ff,
+        .gold = 0xffea00,
     };
   }
   return (Palette){
@@ -29,6 +30,7 @@ static Palette active_palette(const Game *g) {
       .mint = 0x60efc6,
       .amber = 0xffb670,
       .blue = 0x83a4ff,
+      .gold = 0xffd75e,
   };
 }
 static const char *tr(const Game *g, const char *turkish, const char *english) {
@@ -70,6 +72,22 @@ static void label(cairo_t *c, double x, double y, int size, int col,
 }
 static double X(double x) { return 82 + 40 * x; }
 static double Y(double y) { return 484 - 40 * y; }
+
+static void draw_star_icon(cairo_t *c, double cx, double cy, double r,
+                           int col, double alpha) {
+  color_a(c, col, alpha);
+  cairo_move_to(c, cx, cy - r);
+  cairo_line_to(c, cx + r * 0.34, cy - r * 0.34);
+  cairo_line_to(c, cx + r, cy);
+  cairo_line_to(c, cx + r * 0.34, cy + r * 0.34);
+  cairo_line_to(c, cx, cy + r);
+  cairo_line_to(c, cx - r * 0.34, cy + r * 0.34);
+  cairo_line_to(c, cx - r, cy);
+  cairo_line_to(c, cx - r * 0.34, cy - r * 0.34);
+  cairo_close_path(c);
+  cairo_fill(c);
+}
+
 static void draw_capsule(cairo_t *c, const Game *g, Palette pal, double px,
                          double py) {
   double theta = tangent_angle(g, g->x);
@@ -126,9 +144,13 @@ static void draw_capsule(cairo_t *c, const Game *g, Palette pal, double px,
   dot(c, 2.5, 0, 1.6, pal.mint);
   cairo_restore(c);
 }
+
 static void plot(cairo_t *c, const Game *g, const Mission *m, Palette pal) {
   box(c, 32, 94, 812, 448, pal.panel);
-  color_a(c, pal.blue, 0.08);
+  const int planet_col = g->gravity_mode == 1 ? pal.amber
+                         : g->gravity_mode == 2 ? pal.dim
+                                                : pal.blue;
+  color_a(c, planet_col, 0.11);
   cairo_arc(c, 710, 210, 56, 0, 6.284);
   cairo_fill(c);
   color_a(c, pal.mint, 0.10);
@@ -155,33 +177,90 @@ static void plot(cairo_t *c, const Game *g, const Mission *m, Palette pal) {
   box(c, tx - 40 * m->radius, 480, 80 * m->radius, 9, pal.mint);
   box(c, tx, 438, 2, 42, pal.mint);
   box(c, tx, 438, 21, 12, pal.mint);
-  label(c, tx - 24, 428, 14, pal.mint, "%.0f m", m->target);
+  label(c, tx - 24, 428, 14, pal.mint, "%.1f m", m->target);
+
+  // Alt engel duvarı
   if (m->wall != 0.0) {
     double x = X(m->wall), y = Y(m->height);
     box(c, x - 3, y, 6, 484 - y, pal.amber);
-    label(c, x - 65, y + 19, 14, pal.amber, "%.1f m", m->height);
+    label(c, x - 58, y + 18, 13, pal.amber, "%.1f m", m->height);
   }
+
+  // Yörünge kapısı (alt ve üst sütunlar, ortada güvenli geçiş penceresi)
+  if (m->gate_x > 0.0) {
+    double gx = X(m->gate_x);
+    double y_lo = Y(m->gate_lo);
+    double y_hi = Y(m->gate_hi);
+    box(c, gx - 4, y_lo, 8, 484 - y_lo, pal.amber);
+    box(c, gx - 4, 124, 8, fmax(0.0, y_hi - 124.0), pal.amber);
+    color_a(c, pal.mint, 0.25);
+    cairo_set_line_width(c, 2.0);
+    cairo_move_to(c, gx, y_hi + 2);
+    cairo_line_to(c, gx, y_lo - 2);
+    cairo_stroke(c);
+    label(c, gx + 10, y_hi + 16, 12, pal.amber, "%.1f–%.1f m", m->gate_lo,
+          m->gate_hi);
+  }
+
+  // Bonus enerji yıldızı
+  if (m->star_x > 0.0) {
+    double sx = X(m->star_x), sy = Y(m->star_y);
+    if (!g->star_collected) {
+      color_a(c, pal.gold, 0.22);
+      cairo_arc(c, sx, sy, 15, 0, 6.284);
+      cairo_fill(c);
+      draw_star_icon(c, sx, sy, 10.5, pal.gold, 1.0);
+    } else {
+      color_a(c, pal.mint, 0.55);
+      cairo_set_line_width(c, 1.8);
+      cairo_arc(c, sx, sy, 10, 0, 6.284);
+      cairo_stroke(c);
+      draw_star_icon(c, sx, sy, 5.5, pal.mint, 0.75);
+    }
+  }
+
+  // Parabol öngörü eğrisi: kılavuz açıksa tam yay, kapalıysa başlangıç yayı
   double end = stop_x(g);
-  cairo_set_line_width(c, 2.5);
-  color(c, pal.blue);
+  double preview_end = g->show_guide ? end : fmin(end, range(g) * 0.38);
+  cairo_set_line_width(c, 2.2);
+  color_a(c, pal.blue, g->show_guide ? 0.90 : 0.65);
   cairo_set_dash(c, (double[]){6, 6}, 2, 0);
-  for (int i = 0; i <= 180; i++) {
-    double x = end * i / 180;
-    cairo_line_to(c, X(x), Y(altitude(g, x)));
+  for (int i = 0; i <= 140; i++) {
+    double x = preview_end * i / 140.0;
+    double y = altitude(g, x);
+    if (y < 0.0)
+      y = 0.0;
+    if (i == 0)
+      cairo_move_to(c, X(x), Y(y));
+    else
+      cairo_line_to(c, X(x), Y(y));
   }
   cairo_stroke(c);
   cairo_set_dash(c, NULL, 0, 0);
+
+  // Gerçekleşen uçuş izi
   color(c, pal.mint);
+  cairo_set_line_width(c, 2.6);
   for (int i = 0; i <= 120; i++) {
-    double x = g->x * i / 120;
-    cairo_line_to(c, X(x), Y(altitude(g, x)));
+    double x = g->x * i / 120.0;
+    double y = altitude(g, x);
+    if (i == 0)
+      cairo_move_to(c, X(x), Y(y));
+    else
+      cairo_line_to(c, X(x), Y(y));
   }
   cairo_stroke(c);
+
   double px = X(g->x), py = Y(altitude(g, g->x));
   draw_capsule(c, g, pal, px, py);
-  label(c, 103, 152, 20, pal.ink, "y = %.4f x² + %.3f x", curvature(g),
+  label(c, 103, 150, 19, pal.ink, "y = %.4f x² + %.3f x", curvature(g),
         slope(g));
+  if (g->wind_level != 0)
+    label(c, 650, 150, 14, pal.amber,
+          g->wind_level > 0 ? tr(g, "Rüzgar → +1 m/s", "Wind → +1 m/s")
+                            : tr(g, "Rüzgar ← -1 m/s", "Wind ← -1 m/s"));
 }
+
 static void stats(cairo_t *c, const Game *g, Palette pal) {
   box(c, 32, 562, 1136, 166, pal.panel);
   label(c, 56, 594, 20, pal.ink, "%s", tr(g, "Deney kaydı", "Experiment Log"));
@@ -233,47 +312,81 @@ static void stats(cairo_t *c, const Game *g, Palette pal) {
               : tr(g, "F ile filtreyi değiştir veya bu hızda yeni atış yap.",
                    "Press F to change filter or fire at this speed."));
 }
+
 static void draw_menu(cairo_t *c, const Game *g, Palette pal) {
   box(c, 32, 94, 1136, 634, pal.panel);
-  label(c, 76, 156, 26, pal.ink, "%s",
-        tr(g, "Ana Menü — Görev Seçimi", "Main Menu — Mission Select"));
-  label(c, 76, 190, 15, pal.dim, "%s",
+  label(c, 72, 148, 25, pal.ink, "%s",
+        tr(g, "Ana Menü — 6 Görev Kampanyası", "Main Menu — 6 Mission Campaign"));
+  int total_stars = 0;
+  for (int i = 0; i < LEVELS; i++)
+    total_stars += g->best_stars[i];
+  label(c, 820, 148, 17, pal.gold,
+        tr(g, "Toplam: %d puan · %d/%d yıldız", "Total: %d pts · %d/%d stars"),
+        g->total_score, total_stars, LEVELS * 3);
+  label(c, 72, 180, 14, pal.dim, "%s",
         tr(g,
-           "1/2/3 veya oklarla seç, Boşluk/Enter başlat. L Dil · C Renk Kipi · "
-           "M Dön.",
-           "Select with 1/2/3 or arrows, Space/Enter start. L Lang · C Colors "
-           "· M Back."));
+           "1–6 veya oklarla seç, Boşluk/Enter başlat. T Kılavuz · L Dil · C "
+           "Renk · S Ses · M Dön.",
+           "Pick with 1–6 or arrows, Space/Enter play. T Guide · L Lang · C "
+           "Color · S Sound · M Back."));
+
+  // 2 sütun x 3 satır görev kartları
   for (int i = 0; i < LEVELS; i++) {
     const Mission *m = &missions[i];
-    double y = 232 + i * 132;
+    int col = i % 2;
+    int row = i / 2;
+    double x = 72 + col * 540;
+    double y = 208 + row * 164;
     bool sel = (i == g->level);
-    box(c, 76, y, 1048, 108, sel ? 0x1a2d4d : pal.bg);
+    box(c, x, y, 516, 142, sel ? 0x1a2d4d : pal.bg);
     if (sel)
-      box(c, 76, y, 8, 108, pal.mint);
-    label(c, 106, y + 44, 22, sel ? pal.mint : pal.ink, "%d. %s", i + 1,
+      box(c, x, y, 7, 142, pal.mint);
+    label(c, x + 24, y + 36, 20, sel ? pal.mint : pal.ink, "%d. %s", i + 1,
           g->english ? m->name_en : m->name);
-    if (m->wall > 0)
-      label(c, 106, y + 78, 15, pal.dim,
-            tr(g,
-               "Hedef: %.0f ± %.2f m   |   Engel: x = %.0f m, yükseklik %.1f m",
-               "Target: %.0f ± %.2f m   |   Wall: x = %.0f m, height %.1f m"),
-            m->target, m->radius, m->wall, m->height);
+    for (int s = 0; s < 3; s++) {
+      bool earned = s < g->best_stars[i];
+      draw_star_icon(c, x + 432 + s * 26, y + 29, 9.0,
+                     earned ? pal.gold : pal.grid, earned ? 1.0 : 0.9);
+    }
+    const char *env_tag = m->default_gravity == 1
+                              ? tr(g, "Mars g=3.71", "Mars g=3.71")
+                          : m->default_wind < 0
+                              ? tr(g, "Rüzgar -1 m/s", "Wind -1 m/s")
+                              : tr(g, "Dünya g=10", "Earth g=10");
+    label(c, x + 24, y + 68, 14, pal.blue, "%s  |  %s %.1f ± %.2f m", env_tag,
+          tr(g, "Hedef:", "Target:"), m->target, m->radius);
+    if (m->wall > 0 && m->gate_x > 0)
+      label(c, x + 24, y + 94, 13, pal.dim,
+            tr(g, "Duvar x=%.0f (%.1f m) + Kapı x=%.1f (%.1f–%.1f m)",
+               "Wall x=%.0f (%.1f m) + Gate x=%.1f (%.1f–%.1f m)"),
+            m->wall, m->height, m->gate_x, m->gate_lo, m->gate_hi);
+    else if (m->gate_x > 0)
+      label(c, x + 24, y + 94, 13, pal.dim,
+            tr(g, "Yörünge kapısı: x=%.1f m, pencere %.1f–%.1f m",
+               "Orbital gate: x=%.1f m, window %.1f–%.1f m"),
+            m->gate_x, m->gate_lo, m->gate_hi);
+    else if (m->wall > 0)
+      label(c, x + 24, y + 94, 13, pal.dim,
+            tr(g, "Engel: x=%.1f m, yükseklik %.1f m",
+               "Wall: x=%.1f m, height %.1f m"),
+            m->wall, m->height);
     else
-      label(c, 106, y + 78, 15, pal.dim,
-            tr(g, "Hedef: %.0f ± %.2f m   |   Engelsiz ova",
-               "Target: %.0f ± %.2f m   |   Open plain"),
-            m->target, m->radius);
+      label(c, x + 24, y + 94, 13, pal.dim, "%s",
+            tr(g, "Engelsiz ova · Eşit menzil deneyi",
+               "Open plain · Equal range lab"));
     if (g->cleared[i] && g->best_error[i] >= 0.0)
-      label(c, 740, y + 60, 15, pal.mint,
-            tr(g, "Tamamlandı (En iyi: %.2f m)", "Cleared (Best: %.2f m)"),
+      label(c, x + 24, y + 124, 14, pal.mint,
+            tr(g, "Tamamlandı · En iyi hata: %.2f m",
+               "Cleared · Best error: %.2f m"),
             g->best_error[i]);
     else
-      label(c, 920, y + 60, 15, sel ? pal.mint : pal.dim,
-            sel ? tr(g, "Seçili (Enter)", "Selected (Enter)")
-                : tr(g, "[%d] Aç", "[%d] Open"),
+      label(c, x + 24, y + 124, 14, sel ? pal.mint : pal.dim,
+            sel ? tr(g, "Seçili (Enter / Boşluk)", "Selected (Enter / Space)")
+                : tr(g, "[%d] Aç", "[%d] Play"),
             i + 1);
   }
 }
+
 static void draw(cairo_t *c, const Game *g) {
   const Mission *m = &missions[g->level];
   const Palette pal = active_palette(g);
@@ -282,12 +395,17 @@ static void draw(cairo_t *c, const Game *g) {
   dot(c, 56, 45, 12, pal.bg);
   dot(c, 62, 38, 4, pal.blue);
   label(c, 84, 58, 28, pal.ink, "%s", tr(g, "Yörünge Lab", "Orbit Lab"));
-  label(c, 420, 55, 16, pal.dim,
-        tr(g, "GÖREV 0%d/03", "MISSION 0%d/03"), g->level + 1);
-  label(c, 560, 55, 20, pal.ink, "%s", g->english ? m->name_en : m->name);
-  label(c, 760, 54, 13, pal.dim, "%s",
-        tr(g, "M Menü · R Sıfırla · L TR/EN · C Renk · Esc Çıkış",
-           "M Menu · R Reset · L TR/EN · C Color · Esc Quit"));
+  label(c, 330, 55, 15, pal.dim, tr(g, "GÖREV 0%d/0%d", "MISSION 0%d/0%d"),
+        g->level + 1, LEVELS);
+  label(c, 452, 55, 19, pal.ink, "%s", g->english ? m->name_en : m->name);
+  int earned_stars = 0;
+  for (int i = 0; i < LEVELS; i++)
+    earned_stars += g->best_stars[i];
+  label(c, 646, 55, 14, pal.gold, tr(g, "%d puan · ★%d", "%d pts · ★%d"),
+        g->total_score, earned_stars);
+  label(c, 800, 55, 13, pal.dim, "%s",
+        tr(g, "M Menü · T Kılavuz · R Sıfırla · L Dil · Esc Çık",
+           "M Menu · T Guide · R Reset · L Lang · Esc Quit"));
   if (g->menu) {
     draw_menu(c, g, pal);
     return;
@@ -295,42 +413,55 @@ static void draw(cairo_t *c, const Game *g) {
   plot(c, g, m, pal);
   stats(c, g, pal);
   box(c, 864, 94, 304, 448, pal.panel);
-  label(c, 890, 133, 20, pal.ink, "%s",
+  label(c, 890, 130, 20, pal.ink, "%s",
         tr(g, "Uçuş kontrolü", "Flight Control"));
-  label(c, 890, 169, 15, pal.dim,
-        tr(g, "Hedef: %.0f ± %.2f m", "Target: %.0f ± %.2f m"), m->target,
+  label(c, 890, 160, 14, pal.dim,
+        tr(g, "Hedef: %.1f ± %.2f m", "Target: %.1f ± %.2f m"), m->target,
         m->radius);
-  label(c, 890, 220, 16, pal.dim, "%s",
+  for (int s = 0; s < 3; s++) {
+    bool earned = s < g->best_stars[g->level];
+    draw_star_icon(c, 1088 + s * 22, 124, 8.0, earned ? pal.gold : pal.grid,
+                   earned ? 1.0 : 0.9);
+  }
+  label(c, 890, 206, 15, pal.dim, "%s",
         tr(g, "Açı  (Sol / Sağ)", "Angle  (Left / Right)"));
-  label(c, 1068, 221, 23, pal.mint, "%d°", g->angle);
-  label(c, 890, 272, 16, pal.dim, "%s",
+  label(c, 1068, 207, 22, pal.mint, "%d°", g->angle);
+  label(c, 890, 252, 15, pal.dim, "%s",
         tr(g, "Hız  (Yukarı / Aşağı)", "Speed  (Up / Down)"));
-  label(c, 1068, 273, 21, pal.mint, "%d m/s", g->speed);
+  label(c, 1068, 253, 21, pal.mint, "%d m/s", g->speed);
   const char *gname = g->gravity_mode == 1 ? "Mars"
                       : g->gravity_mode == 2 ? tr(g, "Ay", "Moon")
                                              : tr(g, "Dünya", "Earth");
-  label(c, 890, 304, 14, pal.dim, "g (G): %.2f (%s)  |  W: %+d m/s",
+  label(c, 890, 286, 13, pal.dim, "g (G): %.2f (%s)  |  W: %+d m/s",
         gravity_value(g), gname, g->wind_level);
+  label(c, 890, 306, 13, g->show_guide ? pal.mint : pal.dim, "%s",
+        g->show_guide ? tr(g, "T Kılavuz: Tam parabol", "T Guide: Full arc")
+                      : tr(g, "T Kılavuz: Kısa nişan", "T Guide: Short aim"));
   box(c, 890, 318, 250, 1, pal.grid);
   const ParabolaAnalytics pa = game_parabola_analytics(g);
-  label(c, 890, 340, 15, pal.dim, "%s",
+  label(c, 890, 340, 14, pal.dim, "%s",
         tr(g, "Engelsiz menzil", "Unobstructed Range"));
-  label(c, 890, 371, 25, pal.ink, "%.2f m", pa.range_x);
+  label(c, 890, 370, 24, pal.ink, "%.2f m", pa.range_x);
   label(c, 890, 392, 13, pal.blue,
         tr(g, "Tepe: %.2f m  ·  Uçuş: %.2f s", "Peak: %.2f m  ·  Flight: %.2f s"),
         pa.y_peak, pa.t_flight);
   label(c, 890, 411, 12, pal.dim, "%s",
-        tr(g, "P: Tekrar · E: CSV · S: Ses",
-           "P: Replay · E: CSV · S: Sound"));
+        tr(g, "P: Tekrar · E: CSV · S: Ses · C: Renk",
+           "P: Replay · E: CSV · S: Sound · C: Color"));
   const char *status_tr[] = {"Hedefe iniş yap.", "Kapsül uçuşta…",
                              "Hedefi kaçırdın.", "Engele çarptın.",
                              "Tam isabet!",      "Tüm görevler tamam!"};
   const char *status_en[] = {"Land on the target.", "Capsule in flight…",
-                             "Missed target.",      "Hit the wall.",
+                             "Missed target.",      "Hit obstacle.",
                              "Direct hit!",         "All missions complete!"};
-  label(c, 890, 434, 16,
-        g->state == BLOCKED || g->state == MISS ? pal.amber : pal.mint, "%s",
-        g->english ? status_en[g->state] : status_tr[g->state]);
+  if (g->state == HIT && g->last_shot_score > 0)
+    label(c, 890, 434, 15, pal.mint,
+          tr(g, "Tam isabet! +%d puan%s", "Direct hit! +%d pts%s"),
+          g->last_shot_score, g->star_collected ? " ★" : "");
+  else
+    label(c, 890, 434, 15,
+          g->state == BLOCKED || g->state == MISS ? pal.amber : pal.mint, "%s",
+          g->english ? status_en[g->state] : status_tr[g->state]);
   const char *action =
       g->state == HIT
           ? (g->level == LEVELS - 1 ? tr(g, "Bitir", "Finish")
@@ -343,6 +474,7 @@ static void draw(cairo_t *c, const Game *g) {
                            : tr(g, "Boşluk   /   %s", "Space   /   %s"),
         action);
 }
+
 bool view_paint(void *pixels, int pitch, const Game *g) {
   cairo_surface_t *s = cairo_image_surface_create_for_data(
       pixels, CAIRO_FORMAT_ARGB32, WIDTH, HEIGHT, pitch);

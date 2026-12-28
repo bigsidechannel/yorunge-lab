@@ -93,6 +93,21 @@ static bool exercise(Display *d, MtImage *image) {
   CHECK(capture(d, image, 600, 700));
   CHECK(color_at(image, 450, 390, 96, 239, 198));
   CHECK(color_at(image, 450, 150, 9, 15, 30));
+  // GPU parçacık + kamera sarsıntı katmanını doğrula.
+  CHECK(mt_window_resize(d->window, WIDTH, HEIGHT) == MT_SUCCESS);
+  Game fx_game = game_start();
+  select_mission(&fx_game, 3);
+  adjust(&fx_game, 55 - fx_game.angle, 12 - fx_game.speed);
+  launch(&fx_game);
+  CHECK(display_fx_step(d, &fx_game, AIM, false, UINT64_C(16000000)));
+  CHECK(mt_particles2_stats(d->particles).alive > 0 && d->cam_rig.trauma > 0.0f);
+  advance(&fx_game, 10.0);
+  CHECK(fx_game.state == HIT && fx_game.star_collected);
+  CHECK(display_fx_step(d, &fx_game, FLIGHT, false, UINT64_C(16000000)));
+  CHECK(display_update(d, &fx_game) == MT_SUCCESS);
+  mt_image_free(image);
+  bool fx_retry = false;
+  CHECK(display_present(d, &fx_retry, image) == MT_SUCCESS);
   return true;
 }
 

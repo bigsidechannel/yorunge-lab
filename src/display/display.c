@@ -2,7 +2,31 @@
 #include <math.h>
 #include <stdlib.h>
 
+static MtVec2 game_to_world(double gx, double gy) {
+  return (MtVec2){-518.0f + 40.0f * (float)gx, -124.0f + 40.0f * (float)gy};
+}
+
+static MtResult create_glow_texture(MtRenderer *renderer, MtTexture *out) {
+  enum { S = 16 };
+  uint8_t rgba[S * S * 4];
+  for (int y = 0; y < S; ++y) {
+    for (int x = 0; x < S; ++x) {
+      float dx = ((float)x + 0.5f - (float)S * 0.5f) / ((float)S * 0.5f);
+      float dy = ((float)y + 0.5f - (float)S * 0.5f) / ((float)S * 0.5f);
+      float d = sqrtf(dx * dx + dy * dy);
+      float a = d >= 1.0f ? 0.0f : (1.0f - d) * (1.0f - d);
+      size_t idx = (size_t)(y * S + x) * 4u;
+      rgba[idx + 0] = 255;
+      rgba[idx + 1] = 255;
+      rgba[idx + 2] = 255;
+      rgba[idx + 3] = (uint8_t)lroundf(a * 255.0f);
+    }
+  }
+  return mt_texture_create(renderer, (MtImage){S, S, rgba}, out);
+}
+
 MtResult display_open(Display *d) {
+  *d = (Display){0};
   MtResult result = mt_window_create(
       (MtWindowConfig){"Yörünge Lab", WIDTH, HEIGHT}, &d->window);
   if (result != MT_SUCCESS)
@@ -10,6 +34,21 @@ MtResult display_open(Display *d) {
   result = mt_renderer_create(d->window, &d->renderer);
   if (result != MT_SUCCESS)
     return result;
+  result = create_glow_texture(d->renderer, &d->glow_texture);
+  if (result != MT_SUCCESS)
+    return result;
+  result = mt_particles2_create(
+      (MtParticleConfig){DISPLAY_MAX_PARTICLES, UINT64_C(0x594f52554e4745)},
+      &d->particles);
+  if (result != MT_SUCCESS)
+    return result;
+  result = mt_camera_rig2_init((MtCamera2){.zoom = 1.0f}, &d->cam_rig);
+  if (result != MT_SUCCESS)
+    return result;
+  d->cam_rig.decay_rate = 2.6f;
+  d->cam_rig.max_offset = 18.0f;
+  d->cam_rig.max_angle = 0.015f;
+  d->particle_tint = (MtColor){1.0f, 0.72f, 0.44f, 1.0f};
   d->width = WIDTH;
   d->height = HEIGHT;
   d->pixels = malloc((size_t)WIDTH * HEIGHT * 4);
@@ -17,6 +56,10 @@ MtResult display_open(Display *d) {
 }
 
 void display_close(Display *d) {
+  if (d->particles)
+    mt_particles2_destroy(d->particles);
+  if (d->glow_texture.id)
+    mt_texture_release(d->renderer, d->glow_texture);
   if (d->texture.id)
     mt_texture_release(d->renderer, d->texture);
   mt_renderer_destroy(d->renderer);
@@ -28,7 +71,6 @@ void display_close(Display *d) {
 MtResult display_update(Display *d, const Game *game) {
   if (!view_paint(d->pixels, WIDTH * 4, game))
     return MT_ERROR_INTERNAL;
-  // Cairo yerel bayt sırasıyla 0xAARRGGBB yazar. Zemin bütünüyle opaktır.
   const uint32_t *argb = (const uint32_t *)d->pixels;
   for (size_t i = 0; i < (size_t)WIDTH * HEIGHT; ++i) {
     uint32_t value = argb[i];
@@ -48,18 +90,150 @@ MtResult display_update(Display *d, const Game *game) {
   return MT_SUCCESS;
 }
 
+bool display_fx_step(Display *d, const Game *game, State prev_state,
+                     bool prev_star, uint64_t dt_ns) {
+  if (!d || !d->particles || !game)
+    return false;
+  if (game->menu) {
+    mt_particles2_clear(d->particles);
+    d->cam_rig.trauma = 0.0f;
+    return false;
+  }
+  const Mission *m = &missions[game->level];
+  const MtVec2 cap = game_to_world(game->x, altitude(game, game->x));
+  if (prev_state != FLIGHT && game->state == FLIGHT) {
+    (void)mt_camera_rig2_shake(&d->cam_rig, 0.18f);
+    d->particle_tint = (MtColor){1.0f, 0.72f, 0.44f, 1.0f};
+    const MtEmitter2 burst = {
+        .origin = game_to_world(0.0, 0.0),
+        .velocity_min = {-70.0f, -20.0f},
+        .velocity_max = {50.0f, 95.0f},
+        .acceleration = {0.0f, -140.0f},
+        .lifetime_min_ns = UINT64_C(180000000),
+        .lifetime_max_ns = UINT64_C(380000000),
+        .size = 11.0f,
+    };
+    (void)mt_particles2_burst(d->particles, burst, 18, NULL);
+  }
+  if (!prev_star && game->star_collected && m->star_x > 0.0) {
+    d->particle_tint = (MtColor){1.0f, 0.88f, 0.30f, 1.0f};
+    const MtEmitter2 star_burst = {
+        .origin = game_to_world(m->star_x, m->star_y),
+        .velocity_min = {-125.0f, -125.0f},
+        .velocity_max = {125.0f, 125.0f},
+        .acceleration = {0.0f, -60.0f},
+        .lifetime_min_ns = UINT64_C(280000000),
+        .lifetime_max_ns = UINT64_C(560000000),
+        .size = 14.0f,
+    };
+    (void)mt_particles2_burst(d->particles, star_burst, 28, NULL);
+  }
+  if (prev_state == FLIGHT && game->state != FLIGHT) {
+    if (game->state == HIT || game->state == COMPLETE) {
+      (void)mt_camera_rig2_shake(&d->cam_rig, 0.24f);
+      d->particle_tint = (MtColor){0.38f, 0.94f, 0.78f, 1.0f};
+      const MtEmitter2 win_burst = {
+          .origin = cap,
+          .velocity_min = {-140.0f, 50.0f},
+          .velocity_max = {140.0f, 210.0f},
+          .acceleration = {0.0f, -260.0f},
+          .lifetime_min_ns = UINT64_C(350000000),
+          .lifetime_max_ns = UINT64_C(780000000),
+          .size = 14.0f,
+      };
+      (void)mt_particles2_burst(d->particles, win_burst, 44, NULL);
+    } else if (game->state == BLOCKED) {
+      (void)mt_camera_rig2_shake(&d->cam_rig, 0.50f);
+      d->particle_tint = (MtColor){1.0f, 0.60f, 0.28f, 1.0f};
+      const MtEmitter2 hit_burst = {
+          .origin = cap,
+          .velocity_min = {-180.0f, -90.0f},
+          .velocity_max = {45.0f, 150.0f},
+          .acceleration = {0.0f, -320.0f},
+          .lifetime_min_ns = UINT64_C(220000000),
+          .lifetime_max_ns = UINT64_C(520000000),
+          .size = 12.0f,
+      };
+      (void)mt_particles2_burst(d->particles, hit_burst, 34, NULL);
+    } else if (game->state == MISS) {
+      (void)mt_camera_rig2_shake(&d->cam_rig, 0.14f);
+      d->particle_tint = (MtColor){0.52f, 0.66f, 1.0f, 1.0f};
+      const MtEmitter2 dust = {
+          .origin = cap,
+          .velocity_min = {-75.0f, 25.0f},
+          .velocity_max = {75.0f, 95.0f},
+          .acceleration = {0.0f, -220.0f},
+          .lifetime_min_ns = UINT64_C(200000000),
+          .lifetime_max_ns = UINT64_C(420000000),
+          .size = 10.0f,
+      };
+      (void)mt_particles2_burst(d->particles, dust, 16, NULL);
+    }
+  }
+  const MtEmitter2 trail = {
+      .origin = cap,
+      .velocity_min = {-45.0f, -35.0f},
+      .velocity_max = {15.0f, 35.0f},
+      .acceleration = {0.0f, -45.0f},
+      .lifetime_min_ns = UINT64_C(140000000),
+      .lifetime_max_ns = UINT64_C(300000000),
+      .size = 10.0f,
+      .emit_interval_ns = UINT64_C(18000000),
+  };
+  (void)mt_particles2_step(d->particles,
+                           game->state == FLIGHT ? &trail : NULL, dt_ns);
+  MtCamera2 unused = {0};
+  const float dt = (float)((double)dt_ns * 1e-9);
+  (void)mt_camera_rig2_step(&d->cam_rig,
+                            (MtCameraFollowSpec){{0.0f, 0.0f}, 12.0f, dt},
+                            &unused);
+  return mt_particles2_stats(d->particles).alive > 0 ||
+         d->cam_rig.trauma > 0.001f;
+}
+
 MtResult display_present(Display *d, bool *retry, MtImage *capture) {
   float scale =
       fminf((float)d->width / (float)WIDTH, (float)d->height / (float)HEIGHT);
-  MtSprite scene = {
+  MtCamera2 cam = {.zoom = scale};
+  if (d->cam_rig.trauma > 0.001f) {
+    d->cam_rig.base = (MtCamera2){.zoom = scale};
+    (void)mt_camera_rig2_step(&d->cam_rig,
+                              (MtCameraFollowSpec){{0.0f, 0.0f}, 0.0f, 0.0f},
+                              &cam);
+  }
+  MtSprite batch[1 + DISPLAY_MAX_PARTICLES];
+  batch[0] = (MtSprite){
       .texture = d->texture, .size = {WIDTH, HEIGHT}, .tint = {1, 1, 1, 1}};
+  size_t sprite_count = 1;
+  size_t pcount = 0;
+  const MtParticle2 *items =
+      d->particles ? mt_particles2_items(d->particles, &pcount) : NULL;
+  if (items && pcount > 0 && d->glow_texture.id) {
+    if (pcount > DISPLAY_MAX_PARTICLES)
+      pcount = DISPLAY_MAX_PARTICLES;
+    for (size_t i = 0; i < pcount; ++i) {
+      const float life =
+          items[i].lifetime_ns > 0
+              ? 1.0f - (float)((double)items[i].age_ns /
+                               (double)items[i].lifetime_ns)
+              : 0.0f;
+      if (life <= 0.0f)
+        continue;
+      const float sz = items[i].size * (0.45f + 0.55f * life);
+      batch[sprite_count++] = (MtSprite){
+          .texture = d->glow_texture,
+          .center = items[i].position,
+          .size = {sz, sz},
+          .tint = {d->particle_tint.r, d->particle_tint.g, d->particle_tint.b,
+                   life * 0.9f},
+      };
+    }
+  }
   MtRenderer *r = d->renderer;
-  MtResult result =
-      mt_renderer_sprites(r, (MtCamera2){.zoom = scale}, &scene, 1);
+  MtResult result = mt_renderer_sprites(r, cam, batch, sprite_count);
   if (result != MT_SUCCESS)
     return result;
   uint64_t before = mt_renderer_stats(r).frames;
-  // sRGB #090f1e, çizicinin beklediği doğrusal bileşenler.
   const MtColor bg = {0.002732f, 0.004777f, 0.012983f, 1};
   result = capture ? mt_renderer_capture(r, bg, capture)
                    : mt_renderer_present(r, bg);

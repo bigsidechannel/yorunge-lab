@@ -1,5 +1,6 @@
 #include "game.h"
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #define CHECK(expr)                                                            \
   do {                                                                         \
@@ -134,6 +135,52 @@ int main(void) {
   CHECK(fgets(hdr, sizeof hdr, cf) != NULL);
   fclose(cf);
   remove(csv_path);
+
+  /* v1.4.0: 6 gorev, yorunge kapisi, yildiz toplama, 3 yildiz/puan ve YL1/YL2 profil */
+  g = game_start();
+  select_mission(&g, 3); /* Ikiz kanyon: duvar + yorunge kapisi */
+  CHECK(g.level == 3 && missions[3].gate_x > 0.0);
+  adjust(&g, 55 - g.angle, 12 - g.speed); /* 55 deg, 12 m/s: kapi penceresi + yildiz + isabet */
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.state == HIT && g.star_collected && g.best_stars[3] == 3 &&
+        g.last_shot_score >= 300 && g.total_score >= 300);
+  /* Kapi sutununa carpan atis BLOCKED olmali (dusuk aci) */
+  select_mission(&g, 5); /* Mars yorungesi: varsayilan Mars g=3.71 + kapi */
+  CHECK(g.gravity_mode == 1 && fabs(gravity_value(&g) - 3.71) < 1e-6);
+  adjust(&g, 20 - g.angle, 8 - g.speed);
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.state == BLOCKED && fabs(g.x - missions[5].gate_x) < 1e-9);
+  /* Mars yorungesi kazanan atis: 34 deg, 8 m/s */
+  adjust(&g, 34 - g.angle, 8 - g.speed);
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.state == HIT && g.star_collected && g.best_stars[5] == 3);
+  /* Kilavuz ac/kapa ve YL2 profil kaydi */
+  toggle_guide(&g);
+  CHECK(g.show_guide);
+  CHECK(game_save_profile(&g, profile_path));
+  Game loaded2 = game_start();
+  CHECK(game_load_profile(&loaded2, profile_path));
+  CHECK(loaded2.show_guide && loaded2.best_stars[3] == 3 &&
+        loaded2.best_stars[5] == 3 && loaded2.total_score == g.total_score);
+  /* Eski YL1 profil geriye uyumlulugu */
+  FILE *yl1 = fopen(profile_path, "wb");
+  CHECK(yl1 != NULL);
+  const char *yl1_body = "YL1 1 1 10 1 0.1000 0 -1.0000 0 -1.0000";
+  uint32_t h = 2166136261u;
+  for (size_t i = 0; yl1_body[i]; ++i) {
+    h ^= (uint8_t)yl1_body[i];
+    h *= 16777619u;
+  }
+  fprintf(yl1, "%s %08x\n", yl1_body, h);
+  fclose(yl1);
+  Game loaded_old = game_start();
+  CHECK(game_load_profile(&loaded_old, profile_path));
+  CHECK(loaded_old.english && loaded_old.color_mode == 1 &&
+        loaded_old.filter_speed == 10 && loaded_old.cleared[0]);
+  remove(profile_path);
 
   /* v1.2.0: Parabol analitigi (tepe noktasi ve ucus suresi) */
   g = game_start();

@@ -12,12 +12,16 @@ enum {
   M1,
   M2,
   M3,
+  M4,
+  M5,
+  M6,
   LANG,
   COLOR,
   GRAV,
   WIND,
   REPLAY,
-  CSV
+  CSV,
+  GUIDE
 };
 enum {
   STEP_NS = 10000000,
@@ -35,9 +39,11 @@ static const struct {
     {SDLK_M, MENU, true},         {SDLK_R, RESET, true},
     {SDLK_F, FILTER, true},       {SDLK_1, M1, true},
     {SDLK_2, M2, true},           {SDLK_3, M3, true},
-    {SDLK_L, LANG, true},         {SDLK_C, COLOR, true},
-    {SDLK_G, GRAV, true},         {SDLK_W, WIND, true},
-    {SDLK_P, REPLAY, true},       {SDLK_E, CSV, true},
+    {SDLK_4, M4, true},           {SDLK_5, M5, true},
+    {SDLK_6, M6, true},           {SDLK_L, LANG, true},
+    {SDLK_C, COLOR, true},        {SDLK_G, GRAV, true},
+    {SDLK_W, WIND, true},         {SDLK_P, REPLAY, true},
+    {SDLK_E, CSV, true},          {SDLK_T, GUIDE, true},
 };
 static const struct {
   MtGamepadButton button;
@@ -48,7 +54,7 @@ static const struct {
     {MT_PAD_SOUTH, FIRE},           {MT_PAD_EAST, MENU},
     {MT_PAD_START, MENU},           {MT_PAD_WEST, FILTER},
     {MT_PAD_NORTH, RESET},          {MT_PAD_LEFT_SHOULDER, GRAV},
-    {MT_PAD_RIGHT_SHOULDER, WIND},
+    {MT_PAD_RIGHT_SHOULDER, WIND},  {MT_PAD_BACK, GUIDE},
 };
 enum {
   BINDINGS = sizeof(bindings) / sizeof(*bindings),
@@ -82,7 +88,6 @@ MtResult controls_key(Controls *c, SDL_Keycode key, bool repeat,
     return MT_SUCCESS;
   if (c->count == CAPACITY)
     return MT_ERROR_OUT_OF_MEMORY;
-  // SDL zaten tekrarları ayırıyor. Her kabul edilen basış tek bir darbedir.
   uint64_t time = game_time(c, time_ns);
   MtResult result = mt_input_push(c->input, (MtKeyEvent){time, key, true});
   if (result != MT_SUCCESS)
@@ -90,7 +95,6 @@ MtResult controls_key(Controls *c, SDL_Keycode key, bool repeat,
   result = mt_input_push(c->input, (MtKeyEvent){time, key, false});
   if (result != MT_SUCCESS)
     return result;
-  // MtStep sayıları taşır. Aynı adımda önce hangi tuşa basıldığını sakla.
   c->order[(c->head + c->count) % CAPACITY] = bindings[i].action;
   ++c->count;
   return MT_SUCCESS;
@@ -166,12 +170,8 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         reset_mission(game);
       else if (action == FILTER)
         cycle_speed_filter(game);
-      else if (action == M1)
-        select_mission(game, 0);
-      else if (action == M2)
-        select_mission(game, 1);
-      else if (action == M3)
-        select_mission(game, 2);
+      else if (action >= M1 && action <= M6)
+        select_mission(game, (int)(action - M1));
       else if (action == LANG)
         toggle_language(game);
       else if (action == COLOR)
@@ -184,6 +184,8 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         replay_last_shot(game);
       else if (action == CSV)
         game_export_csv(game, "yorunge_deney.csv");
+      else if (action == GUIDE)
+        toggle_guide(game);
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));

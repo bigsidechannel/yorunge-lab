@@ -2,6 +2,15 @@
 
 ## Yayımlanmamış
 
+## 1.4.0 — 2026-12-28
+
+6 görevlik kampanya, yörünge kapısı, bonus enerji yıldızları, 3 yıldız/puan sistemi, kılavuz yayı ve `mathot` GPU parçacık/kamera sarsıntı katmanı:
+
+- **6 görev ve yeni engeller (`src/game.c`)**: İlk 3 göreve ek olarak *İkiz Kanyon* (duvar + yörünge kapısı), *Rüzgar Koridoru* (varsayılan `-1 m/s` rüzgar) ve *Mars Yörüngesi* (varsayılan Mars yerçekimi `3.71 m/s²` + yörünge kapısı) eklendi.
+- **Bonus enerji yıldızları, 3 yıldız ve puan**: Her görevde parabol üzerinde toplanabilir altın yıldız, `star.wav` ses efekti, isabet hassasiyetine göre `1–3` yıldız ve puanlama (`YL2` profil kaydı, eski `YL1` ile geriye uyumlu).
+- **Nişan kılavuz yayı (`T` / `Back`)**: Kısa nişan yayı ile tam parabol kılavuzu arasında geçiş.
+- **Gerçek `mathot` GPU FX (`src/display/display.c`)**: `MtParticlePool2` (itici izi, yıldız parıltısı, çarpışma kıvılcımı, isabet patlaması) ve `MtCameraRig2` (fırlatma/çarpışma/isabet kamera sarsıntısı) tek toplu `mt_renderer_sprites` çağrısıyla Vulkan üzerinde çizilir.
+
 ## 1.3.0 — 2026-12-28
 
 `mathot v1.43.0` motor geçişi, canlı ses efektleri, motorlu kumanda yolu, canlı parabol analitiği ve profil kalıcılığı:

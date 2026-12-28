@@ -44,6 +44,22 @@ static void key(Game *g, SDL_Keycode code, bool repeat) {
     if (!repeat)
       select_mission(g, 2);
     break;
+  case SDLK_4:
+    if (!repeat)
+      select_mission(g, 3);
+    break;
+  case SDLK_5:
+    if (!repeat)
+      select_mission(g, 4);
+    break;
+  case SDLK_6:
+    if (!repeat)
+      select_mission(g, 5);
+    break;
+  case SDLK_T:
+    if (!repeat)
+      toggle_guide(g);
+    break;
   case SDLK_L:
     if (!repeat)
       toggle_language(g);
@@ -97,6 +113,15 @@ static void gamepad_button(Game *g, Uint8 button) {
     break;
   case SDL_GAMEPAD_BUTTON_NORTH:
     reset_mission(g);
+    break;
+  case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:
+    cycle_gravity(g);
+    break;
+  case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:
+    cycle_wind(g);
+    break;
+  case SDL_GAMEPAD_BUTTON_BACK:
+    toggle_guide(g);
     break;
   }
 }

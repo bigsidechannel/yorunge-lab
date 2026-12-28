@@ -75,6 +75,16 @@ static bool exercise_game_sound(const char *asset_root) {
     CHECK(mix_step(s.audio, false));
   }
 
+  // Bonus yıldız parıltısı da ses üretir.
+  sound_on_star(&s);
+  CHECK(mix_step(s.audio, true));
+  for (int i = 0; i < 40; ++i) {
+    float drain[480 * 2];
+    CHECK(mt_audio_mix(s.audio, drain, 480) == MT_SUCCESS);
+  }
+  sound_collect(&s);
+  CHECK(mix_step(s.audio, false));
+
   // Sessiz kipte yeni geçiş ses üretmez.
   CHECK(sound_toggle_mute(&s));
   sound_on_transition(&s, AIM, FLIGHT);

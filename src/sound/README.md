@@ -3,7 +3,7 @@
 [Uygulama](../engine_main.c) yalnız `YORUNGE_MATHOT=ON` iken bu katmanı kullanır.
 `mathot` motorunun `MtVfs`, `MtResources` ve `MtAudio` bileşenleriyle `assets/audio/`
 içindeki prosedürel WAV efektlerini (`launch.wav`, `hit.wav`, `block.wav`,
-`miss.wav`) oynatır.
+`miss.wav`, `star.wav`) oynatır.
 
 - Canlı oyunda `MT_AUDIO_DEVICE` kipi kullanılır; aygıt yoksa oyun sessizce
   çalışmaya devam eder (`active = false`).

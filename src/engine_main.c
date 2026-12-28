@@ -93,6 +93,7 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
   int frames = 0;
   bool redraw = true, retry = false, ok = true;
   const uint64_t start = mt_time_ns();
+  uint64_t last_fx_ns = start;
   for (;;) {
     if (smoke && mt_time_ns() - start > UINT64_C(15000000000)) {
       ok = false;
@@ -152,10 +153,23 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
     }
     bool minimized = mt_window_minimized(d->window);
     if (!smoke) {
+      const uint64_t now_ns = mt_time_ns();
+      const uint64_t dt_ns =
+          now_ns > last_fx_ns ? (now_ns - last_fx_ns > UINT64_C(50000000)
+                                     ? UINT64_C(50000000)
+                                     : now_ns - last_fx_ns)
+                              : 0;
+      last_fx_ns = now_ns;
       const State before = game.state;
-      redraw |= controls_frame(controls, &game, mt_time_ns(), minimized);
+      const bool before_star = game.star_collected;
+      redraw |= controls_frame(controls, &game, now_ns, minimized);
+      if (!before_star && game.star_collected)
+        sound_on_star(sound);
       sound_on_transition(sound, before, game.state);
       sound_collect(sound);
+      if (!minimized &&
+          display_fx_step(d, &game, before, before_star, dt_ns))
+        retry = true;
     }
     if (minimized) {
       mt_delay_ms(80);

@@ -56,6 +56,11 @@ void sound_on_transition(Sound *s, State before, State after) {
     (void)sound_play_cue(s, "audio/miss.wav", 0.50f);
 }
 
+void sound_on_star(Sound *s) {
+  if (s && s->active)
+    (void)sound_play_cue(s, "audio/star.wav", 0.60f);
+}
+
 void sound_close(Sound *s) {
   if (!s)
     return;

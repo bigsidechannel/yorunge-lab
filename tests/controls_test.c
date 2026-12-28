@@ -41,7 +41,8 @@ static void replay(unsigned frame_ms) {
   } sequence[] = {{35, 10}, {36, 10}, {37, 10}, {38, 10}, {39, 10},
                   {40, 10}, {41, 10}, {42, 10}, {43, 10}, {44, 10},
                   {45, 10}, {46, 10}, {47, 10}, {27, 10}, {0, 0},
-                  {0, 0},   {51, 11}, {0, 0},   {58, 13}, {0, 0}};
+                  {0, 0},   {51, 11}, {0, 0},   {58, 13}, {0, 0},
+                  {55, 12}, {0, 0},   {48, 12}, {0, 0},   {34, 8},  {0, 0}};
   for (unsigned round = 0; round < sizeof(sequence) / sizeof(*sequence);
        ++round) {
     const uint64_t base = (uint64_t)round * 3000 * MS;
@@ -61,8 +62,8 @@ static void replay(unsigned frame_ms) {
       if (now < base + 11 * MS && end >= base + 11 * MS) {
         for (int i = 0; i < abs(diff); ++i)
           press(&c, diff < 0 ? SDLK_LEFT : SDLK_RIGHT, i != 0, base + 11 * MS);
-        for (int i = 0; i < boost; ++i)
-          press(&c, SDLK_UP, i != 0, base + 11 * MS);
+        for (int i = 0; i < abs(boost); ++i)
+          press(&c, boost < 0 ? SDLK_DOWN : SDLK_UP, i != 0, base + 11 * MS);
       }
       if (now < base + 23 * MS && end >= base + 23 * MS)
         press(&c, round % 2 ? SDLK_RETURN : SDLK_SPACE, false, base + 23 * MS);
@@ -77,7 +78,7 @@ static void replay(unsigned frame_ms) {
     if (round == 15)
       CHECK(g.state == BLOCKED && g.x == 6);
   }
-  CHECK(g.state == COMPLETE && g.level == 2);
+  CHECK(g.state == COMPLETE && g.level == LEVELS - 1);
   mt_input_destroy(c.input);
 }
 
@@ -124,10 +125,11 @@ int main(void) {
   CHECK(controls_gamepad(&c, 1, MT_PAD_DPAD_UP, 2 * MS) == MT_SUCCESS);
   CHECK(controls_gamepad(&c, 1, MT_PAD_LEFT_SHOULDER, 3 * MS) == MT_SUCCESS);
   CHECK(controls_gamepad(&c, 1, MT_PAD_RIGHT_SHOULDER, 4 * MS) == MT_SUCCESS);
-  CHECK(controls_gamepad(&c, 1, MT_PAD_SOUTH, 5 * MS) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_BACK, 5 * MS) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_SOUTH, 6 * MS) == MT_SUCCESS);
   CHECK(controls_frame(&c, &g, 10 * MS, false));
   CHECK(g.angle == 36 && g.speed == 11 && g.gravity_mode == 1 &&
-        g.wind_level == 1 && g.state == FLIGHT);
+        g.wind_level == 1 && g.show_guide && g.state == FLIGHT);
   CHECK(controls_gamepad_disconnect(&c, 1, 20 * MS) == MT_SUCCESS);
   CHECK(!mt_input_gamepad_connected(c.input, 1));
   mt_input_destroy(c.input);
