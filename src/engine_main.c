@@ -1,6 +1,7 @@
 #include "controls/controls.h"
 #include "display/display.h"
 #include "sound/sound.h"
+#include <math.h>
 #include <stdio.h>
 
 static const char *PROFILE_FILE = "yorunge_profil.dat";
@@ -92,6 +93,7 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
     open_existing_gamepads(controls, pads, &pad_count, MT_GAMEPADS);
   int frames = 0;
   bool redraw = true, retry = false, ok = true;
+  double drag_start_x = 0.0, drag_start_y = 0.0;
   const uint64_t start = mt_time_ns();
   uint64_t last_fx_ns = start;
   for (;;) {
@@ -148,6 +150,57 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
           goto done;
         }
       }
+      if (!smoke && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+          event.button.button == SDL_BUTTON_LEFT) {
+        double px = 0.0, py = 0.0;
+        if (display_window_to_canvas(d, event.button.windowID, event.button.x, event.button.y, &px,
+                                     &py)) {
+          if (game.menu) {
+            int hit = menu_hit_mission(px, py);
+            if (hit == LEVELS) {
+              start_endless(&game, 0);
+              redraw = true;
+            } else if (hit >= 0) {
+              select_mission(&game, hit);
+              redraw = true;
+            }
+          } else if (launch_button_hit(px, py)) {
+            const State sb = game.state;
+            launch(&game);
+            sound_on_transition(sound, sb, game.state);
+            redraw = true;
+          } else if (px >= 32.0 && px <= 844.0 && py >= 94.0 && py <= 542.0 &&
+                     game.state != FLIGHT && game.state != COMPLETE) {
+            game.dragging_aim = true;
+            drag_start_x = px;
+            drag_start_y = py;
+            aim_from_screen(&game, px, py);
+            redraw = true;
+          }
+        }
+      } else if (!smoke && event.type == SDL_EVENT_MOUSE_MOTION &&
+                 game.dragging_aim) {
+        double px = 0.0, py = 0.0;
+        if (display_window_to_canvas(d, event.motion.windowID, event.motion.x, event.motion.y, &px,
+                                     &py)) {
+          aim_from_screen(&game, px, py);
+          redraw = true;
+        }
+      } else if (!smoke && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
+                 event.button.button == SDL_BUTTON_LEFT && game.dragging_aim) {
+        double px = 0.0, py = 0.0;
+        game.dragging_aim = false;
+        if (display_window_to_canvas(d, event.button.windowID, event.button.x, event.button.y, &px,
+                                     &py)) {
+          aim_from_screen(&game, px, py);
+          if (hypot(px - drag_start_x, py - drag_start_y) >= 12.0) {
+            const State sb = game.state;
+            launch(&game);
+            sound_on_transition(sound, sb, game.state);
+          }
+        }
+        redraw = true;
+      }
       if (display_event(d, &event))
         retry = true;
     }
@@ -162,13 +215,16 @@ static bool run(Display *d, Controls *controls, Sound *sound, bool smoke) {
       last_fx_ns = now_ns;
       const State before = game.state;
       const bool before_star = game.star_collected;
+      const int before_bounces = game.bounces;
       redraw |= controls_frame(controls, &game, now_ns, minimized);
+      if (game.bounces > before_bounces)
+        sound_on_bounce(sound);
       if (!before_star && game.star_collected)
         sound_on_star(sound);
       sound_on_transition(sound, before, game.state);
       sound_collect(sound);
-      if (!minimized &&
-          display_fx_step(d, &game, before, before_star, dt_ns))
+      if (!minimized && display_fx_step(d, &game, before, before_star,
+                                        before_bounces, dt_ns))
         retry = true;
     }
     if (minimized) {

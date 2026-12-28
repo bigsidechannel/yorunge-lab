@@ -15,8 +15,10 @@ Yörünge Lab, geliştirmeye başladığımız **mathot** motorunun ilk oyunu.
 Kapsülü üç görevde yeşil iniş bölgesine indir. Turuncu engelin üstünden geçmen gerekir.
 Sol ve sağ oklar açıyı (20–70°), yukarı ve aşağı oklar hızı (8–13 m/s) değiştirir.
 Boşluk veya Enter ile fırlat. İsabetten sonra aynı tuşla ilerle ya da oklarla
-aynı görevde deneye devam et. **M** ile ana menüyü aç/kapat, **1–6** ile
-altı görevden birini temiz kayıtla seç, **T** ile tam parabol kılavuzunu aç/kapat, **R** ile mevcut görevi sıfırla, **F** ile
+aynı görevde deneye devam et. **M** ile ana menüyü aç/kapat, **1–8** ile
+sekiz görevden birini temiz kayıtla seç, **N** ile sonsuz rastgele görev modunu
+aç, **T** ile tam parabol kılavuzunu aç/kapat. Fareyle oyun alanında sürükleyip
+bırakarak doğrudan nişan alıp fırlatabilirsin, **R** ile mevcut görevi sıfırla, **F** ile
 deney kaydında sabit hız filtresini değiştir, **L** ile TR/EN dil değiştir,
 **C** ile renk körlüğü / yüksek karşıtlık kipini aç/kapat, **G** ile yerçekimini
 (Dünya/Mars/Ay), **W** ile yatay rüzgarı değiştir, **P** ile son atışı tekrar

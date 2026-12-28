@@ -42,10 +42,11 @@ static void replay(unsigned frame_ms) {
                   {40, 10}, {41, 10}, {42, 10}, {43, 10}, {44, 10},
                   {45, 10}, {46, 10}, {47, 10}, {27, 10}, {0, 0},
                   {0, 0},   {51, 11}, {0, 0},   {58, 13}, {0, 0},
-                  {55, 12}, {0, 0},   {48, 12}, {0, 0},   {34, 8},  {0, 0}};
+                  {55, 12}, {0, 0},   {48, 12}, {0, 0},   {34, 8},  {0, 0},
+                  {64, 9},  {0, 0}};
   for (unsigned round = 0; round < sizeof(sequence) / sizeof(*sequence);
        ++round) {
-    const uint64_t base = (uint64_t)round * 3000 * MS;
+    const uint64_t base = (uint64_t)round * 4000 * MS;
     int diff = 0, boost = 0;
     if (sequence[round].angle) {
       diff = sequence[round].angle - reference.angle;
@@ -53,12 +54,12 @@ static void replay(unsigned frame_ms) {
       adjust(&reference, diff, boost);
     }
     launch(&reference);
-    advance(&reference, 3);
+    advance(&reference, 4);
     uint64_t now = base;
-    while (now < base + 3000 * MS) {
+    while (now < base + 4000 * MS) {
       uint64_t end = now + frame_ms * MS;
-      if (end > base + 3000 * MS)
-        end = base + 3000 * MS;
+      if (end > base + 4000 * MS)
+        end = base + 4000 * MS;
       if (now < base + 11 * MS && end >= base + 11 * MS) {
         for (int i = 0; i < abs(diff); ++i)
           press(&c, diff < 0 ? SDLK_LEFT : SDLK_RIGHT, i != 0, base + 11 * MS);
@@ -78,7 +79,7 @@ static void replay(unsigned frame_ms) {
     if (round == 15)
       CHECK(g.state == BLOCKED && g.x == 6);
   }
-  CHECK(g.state == COMPLETE && g.level == LEVELS - 1);
+  CHECK(g.level == 7 && g.cleared[6]);
   mt_input_destroy(c.input);
 }
 
@@ -132,6 +133,11 @@ int main(void) {
         g.wind_level == 1 && g.show_guide && g.state == FLIGHT);
   CHECK(controls_gamepad_disconnect(&c, 1, 20 * MS) == MT_SUCCESS);
   CHECK(!mt_input_gamepad_connected(c.input, 1));
+  // Sonsuz mod ve 8. gorev tuslari
+  CHECK(controls_key(&c, SDLK_8, false, 30 * MS) == MT_SUCCESS);
+  CHECK(controls_frame(&c, &g, 40 * MS, false) && g.level == 7 && !g.endless_mode);
+  CHECK(controls_key(&c, SDLK_N, false, 50 * MS) == MT_SUCCESS);
+  CHECK(controls_frame(&c, &g, 60 * MS, false) && g.endless_mode);
   mt_input_destroy(c.input);
   return 0;
 }

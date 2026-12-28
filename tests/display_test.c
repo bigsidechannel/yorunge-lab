@@ -99,11 +99,18 @@ static bool exercise(Display *d, MtImage *image) {
   select_mission(&fx_game, 3);
   adjust(&fx_game, 55 - fx_game.angle, 12 - fx_game.speed);
   launch(&fx_game);
-  CHECK(display_fx_step(d, &fx_game, AIM, false, UINT64_C(16000000)));
+  CHECK(display_fx_step(d, &fx_game, AIM, false, 0, UINT64_C(16000000)));
   CHECK(mt_particles2_stats(d->particles).alive > 0 && d->cam_rig.trauma > 0.0f);
   advance(&fx_game, 10.0);
   CHECK(fx_game.state == HIT && fx_game.star_collected);
-  CHECK(display_fx_step(d, &fx_game, FLIGHT, false, UINT64_C(16000000)));
+  CHECK(display_fx_step(d, &fx_game, FLIGHT, false, 0, UINT64_C(16000000)));
+  // Sekme vadisi GPU sekme parçacığı
+  select_mission(&fx_game, 6);
+  adjust(&fx_game, 64 - fx_game.angle, 9 - fx_game.speed);
+  launch(&fx_game);
+  advance(&fx_game, 10.0);
+  CHECK(fx_game.bounces == 1 && fx_game.state == HIT);
+  CHECK(display_fx_step(d, &fx_game, FLIGHT, false, 0, UINT64_C(16000000)));
   CHECK(display_update(d, &fx_game) == MT_SUCCESS);
   mt_image_free(image);
   bool fx_retry = false;

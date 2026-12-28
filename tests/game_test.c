@@ -43,7 +43,7 @@ int main(void) {
       }
     }
     CHECK(g.state == HIT &&
-          fabs(g.x - missions[i].target) <= missions[i].radius);
+          fabs(g.x - current_target(&g)) <= missions[i].radius);
     launch(&g);
   }
   CHECK(g.state == COMPLETE);
@@ -180,6 +180,55 @@ int main(void) {
   CHECK(game_load_profile(&loaded_old, profile_path));
   CHECK(loaded_old.english && loaded_old.color_mode == 1 &&
         loaded_old.filter_speed == 10 && loaded_old.cleared[0]);
+  remove(profile_path);
+
+  /* v1.5.0: Sekme platformu (Mission 7), hareketli hedef (Mission 8), sonsuz mod, fare nisani ve YL3 */
+  g = game_start();
+  select_mission(&g, 6); /* Sekme vadisi */
+  adjust(&g, 64 - g.angle, 9 - g.speed);
+  launch(&g);
+  advance(&g, 10);
+  CHECK(g.state == HIT && g.bounces == 1 && g.bounce_x > 5.5 &&
+        g.bounce_x < 7.3 && g.last_shot_score >= 250);
+  /* Hareketli hedef salinimi */
+  select_mission(&g, 7);
+  double t0 = current_target(&g);
+  CHECK(tick_world(&g, 1.0));
+  double t1 = current_target(&g);
+  CHECK(fabs(t1 - t0) > 0.5);
+  /* Fare nisani ve menu tiklamalari */
+  g = game_start();
+  CHECK(aim_from_screen(&g, 320.0, 260.0) && g.angle >= 20 && g.angle <= 70 &&
+        g.speed >= 8 && g.speed <= 13);
+  CHECK(launch_button_hit(960.0, 480.0) && !launch_button_hit(100.0, 100.0));
+  CHECK(menu_hit_mission(150.0, 240.0) == 0 &&
+        menu_hit_mission(900.0, 135.0) == LEVELS);
+  /* Sonsuz mod: 10 ardisik rastgele gorev hepsi cozulebilir ve seri artar */
+  CHECK(start_endless(&g, UINT64_C(424242)));
+  for (int k = 0; k < 10; ++k) {
+    CHECK(g.endless_mode);
+    bool solved = false;
+    for (int spd = 8; spd <= 13 && !solved; ++spd) {
+      for (int ang = 20; ang <= 70 && !solved; ++ang) {
+        Game probe = g;
+        probe.angle = ang;
+        probe.speed = spd;
+        launch(&probe);
+        advance(&probe, 10.0);
+        if (probe.state == HIT) {
+          adjust(&g, ang - g.angle, spd - g.speed);
+          launch(&g);
+          advance(&g, 10.0);
+          solved = (g.state == HIT);
+        }
+      }
+    }
+    CHECK(solved && g.endless_streak == k + 1 && g.best_streak == k + 1);
+    launch(&g); /* Yeni rastgele goreve gec */
+  }
+  CHECK(game_save_profile(&g, profile_path));
+  Game loaded3 = game_start();
+  CHECK(game_load_profile(&loaded3, profile_path) && loaded3.best_streak == 10);
   remove(profile_path);
 
   /* v1.2.0: Parabol analitigi (tepe noktasi ve ucus suresi) */

@@ -37,7 +37,10 @@ MtResult display_update(Display *d, const Game *game);
  * kamera sarsıntısını ilerletir. Canlı efekt sürüyorsa true döner.
  */
 bool display_fx_step(Display *d, const Game *game, State prev_state,
-                     bool prev_star, uint64_t dt_ns);
+                     bool prev_star, int prev_bounces, uint64_t dt_ns);
+/** @brief Pencere koordinatını letterbox oranıyla 1200x720 tuvaline çevirir. */
+bool display_window_to_canvas(const Display *d, SDL_WindowID win_id, float wx,
+                              float wy, double *out_px, double *out_py);
 /** @brief Tek pencerenin ödünç olayını işler. Yeniden sunum gerekirse true
  * döner. */
 bool display_event(Display *d, const SDL_Event *event);

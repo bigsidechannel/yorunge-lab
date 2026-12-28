@@ -15,13 +15,16 @@ enum {
   M4,
   M5,
   M6,
+  M7,
+  M8,
   LANG,
   COLOR,
   GRAV,
   WIND,
   REPLAY,
   CSV,
-  GUIDE
+  GUIDE,
+  ENDLESS
 };
 enum {
   STEP_NS = 10000000,
@@ -40,10 +43,12 @@ static const struct {
     {SDLK_F, FILTER, true},       {SDLK_1, M1, true},
     {SDLK_2, M2, true},           {SDLK_3, M3, true},
     {SDLK_4, M4, true},           {SDLK_5, M5, true},
-    {SDLK_6, M6, true},           {SDLK_L, LANG, true},
+    {SDLK_6, M6, true},           {SDLK_7, M7, true},
+    {SDLK_8, M8, true},           {SDLK_L, LANG, true},
     {SDLK_C, COLOR, true},        {SDLK_G, GRAV, true},
     {SDLK_W, WIND, true},         {SDLK_P, REPLAY, true},
     {SDLK_E, CSV, true},          {SDLK_T, GUIDE, true},
+    {SDLK_N, ENDLESS, true},
 };
 static const struct {
   MtGamepadButton button;
@@ -170,7 +175,7 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         reset_mission(game);
       else if (action == FILTER)
         cycle_speed_filter(game);
-      else if (action >= M1 && action <= M6)
+      else if (action >= M1 && action <= M8)
         select_mission(game, (int)(action - M1));
       else if (action == LANG)
         toggle_language(game);
@@ -186,14 +191,14 @@ bool controls_frame(Controls *c, Game *game, uint64_t now_ns, bool minimized) {
         game_export_csv(game, "yorunge_deney.csv");
       else if (action == GUIDE)
         toggle_guide(game);
+      else if (action == ENDLESS)
+        start_endless(game, 0);
       else
         adjust(game, (action == RIGHT) - (action == LEFT),
                (action == UP) - (action == DOWN));
     }
-    if (game->state == FLIGHT) {
-      advance(game, (double)STEP_NS * 1e-9);
+    if (tick_world(game, (double)STEP_NS * 1e-9))
       dirty = true;
-    }
   }
   return dirty;
 }

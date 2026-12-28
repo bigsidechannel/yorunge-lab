@@ -1,4 +1,5 @@
 #include "view.h"
+#include <math.h>
 #include <vulkan/vulkan.h>
 
 static void key(Game *g, SDL_Keycode code, bool repeat) {
@@ -56,9 +57,21 @@ static void key(Game *g, SDL_Keycode code, bool repeat) {
     if (!repeat)
       select_mission(g, 5);
     break;
+  case SDLK_7:
+    if (!repeat)
+      select_mission(g, 6);
+    break;
+  case SDLK_8:
+    if (!repeat)
+      select_mission(g, 7);
+    break;
   case SDLK_T:
     if (!repeat)
       toggle_guide(g);
+    break;
+  case SDLK_N:
+    if (!repeat)
+      start_endless(g, 0);
     break;
   case SDLK_L:
     if (!repeat)
@@ -193,8 +206,10 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer,
     last = now;
     if (smoke && frames == 1)
       launch(&game);
-    if (game.state == FLIGHT) {
-      advance(&game, smoke ? (frames == 1 ? 0.5 : 3) : dt);
+    if (smoke && game.state == FLIGHT) {
+      advance(&game, frames == 1 ? 0.5 : 3);
+      dirty = true;
+    } else if (!smoke && tick_world(&game, dt)) {
       dirty = true;
     }
     if (!dirty) {

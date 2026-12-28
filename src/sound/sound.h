@@ -39,6 +39,8 @@ bool sound_play_cue(Sound *sound, const char *cue_path, float volume);
 void sound_on_transition(Sound *sound, State before, State after);
 /** @brief Bonus enerji yıldızı toplandığında parıltı sesini çalar. */
 void sound_on_star(Sound *sound);
+/** @brief Zıplama platformundan sekme sesini çalar. */
+void sound_on_bounce(Sound *sound);
 
 /** @brief Tüm ses kaynaklarını ters sahiplik sırasıyla bırakır. */
 void sound_close(Sound *sound);

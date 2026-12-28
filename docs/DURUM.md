@@ -1,6 +1,17 @@
 # Yörünge Lab · 28 Aralık 2026
 
-**Güncel teslim (`1.4.0` · `mathot 1.43.0` `63af0a5`):**
+**Güncel teslim (`1.5.0` · `mathot 1.43.0` `63af0a5`):**
+
+- `mathot` #26 ölçüm kararına uyularak yeni doku güncelleme API'si eklenmeden
+  oyun 8 görev + sonsuz rastgele moda genişletildi: fareyle sürükle-bırak
+  nişan alma ve menü tıklaması, *Sekme Vadisi* zıplama platformu (`bounce.wav`
+  + GPU sekme parçacıkları), *Hareketli İstasyon* salınan hedefi, `N` sonsuz
+  mod (en iyi seri kaydı, `YL3`/`YL2`/`YL1` profil uyumluluğu).
+- Fedora 45, RTX 5070 Laptop, X11 ve offscreen `llvmpipe`, tek işçi: prototip
+  1/1 + `--smoke`, motorlu Debug 5/5, ASan/UBSan+LSan 4/4 (sıfır sızıntı) ve
+  Release paket doğrulandı.
+
+**Önceki teslim (`1.4.0` · `mathot 1.43.0` `63af0a5`):**
 
 - Oyun 3 görevli prototipten 6 görevlik kampanyaya büyütüldü (yörünge kapısı, rüzgar koridoru, Mars yörüngesi, toplanabilir enerji yıldızları, 3 yıldız ve puanlama, `YL2`/`YL1` profil uyumluluğu, `T` kılavuz yayı).
 - `src/display` katmanı `mathot` `MtParticlePool2` (GPU parçacık) ve `MtCameraRig2` (kamera sarsıntısı) ile tek toplu Vulkan sprite çizimine bağlandı; `assets/audio/star.wav` eklendi.

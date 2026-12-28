@@ -61,6 +61,11 @@ void sound_on_star(Sound *s) {
     (void)sound_play_cue(s, "audio/star.wav", 0.60f);
 }
 
+void sound_on_bounce(Sound *s) {
+  if (s && s->active)
+    (void)sound_play_cue(s, "audio/bounce.wav", 0.62f);
+}
+
 void sound_close(Sound *s) {
   if (!s)
     return;

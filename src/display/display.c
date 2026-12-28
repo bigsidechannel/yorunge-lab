@@ -90,8 +90,29 @@ MtResult display_update(Display *d, const Game *game) {
   return MT_SUCCESS;
 }
 
+bool display_window_to_canvas(const Display *d, SDL_WindowID win_id, float wx,
+                              float wy, double *out_px, double *out_py) {
+  if (!d || !out_px || !out_py)
+    return false;
+  int win_w = (int)d->width, win_h = (int)d->height;
+  SDL_Window *sdl_win = win_id ? SDL_GetWindowFromID(win_id) : NULL;
+  if (sdl_win)
+    (void)SDL_GetWindowSize(sdl_win, &win_w, &win_h);
+  if (win_w <= 0 || win_h <= 0)
+    return false;
+  const float scale =
+      fminf((float)win_w / (float)WIDTH, (float)win_h / (float)HEIGHT);
+  if (scale <= 0.0f)
+    return false;
+  const float ox = ((float)win_w - (float)WIDTH * scale) * 0.5f;
+  const float oy = ((float)win_h - (float)HEIGHT * scale) * 0.5f;
+  *out_px = (double)((wx - ox) / scale);
+  *out_py = (double)((wy - oy) / scale);
+  return true;
+}
+
 bool display_fx_step(Display *d, const Game *game, State prev_state,
-                     bool prev_star, uint64_t dt_ns) {
+                     bool prev_star, int prev_bounces, uint64_t dt_ns) {
   if (!d || !d->particles || !game)
     return false;
   if (game->menu) {
@@ -99,8 +120,8 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
     d->cam_rig.trauma = 0.0f;
     return false;
   }
-  const Mission *m = &missions[game->level];
-  const MtVec2 cap = game_to_world(game->x, altitude(game, game->x));
+  const Mission *m = active_mission(game);
+  const MtVec2 cap = game_to_world(game->x, capsule_altitude(game, game->x));
   if (prev_state != FLIGHT && game->state == FLIGHT) {
     (void)mt_camera_rig2_shake(&d->cam_rig, 0.18f);
     d->particle_tint = (MtColor){1.0f, 0.72f, 0.44f, 1.0f};
@@ -114,6 +135,20 @@ bool display_fx_step(Display *d, const Game *game, State prev_state,
         .size = 11.0f,
     };
     (void)mt_particles2_burst(d->particles, burst, 18, NULL);
+  }
+  if (game->bounces > prev_bounces && game->bounce_x > 0.0) {
+    (void)mt_camera_rig2_shake(&d->cam_rig, 0.24f);
+    d->particle_tint = (MtColor){0.25f, 0.92f, 1.0f, 1.0f};
+    const MtEmitter2 bounce_burst = {
+        .origin = game_to_world(game->bounce_x, 0.0),
+        .velocity_min = {-120.0f, 60.0f},
+        .velocity_max = {120.0f, 220.0f},
+        .acceleration = {0.0f, -260.0f},
+        .lifetime_min_ns = UINT64_C(220000000),
+        .lifetime_max_ns = UINT64_C(480000000),
+        .size = 13.0f,
+    };
+    (void)mt_particles2_burst(d->particles, bounce_burst, 26, NULL);
   }
   if (!prev_star && game->star_collected && m->star_x > 0.0) {
     d->particle_tint = (MtColor){1.0f, 0.88f, 0.30f, 1.0f};

@@ -2,6 +2,21 @@
 
 ## Yayımlanmamış
 
+## 1.5.0 — 2026-12-28
+
+Fareyle sürükle-bırak nişan alma, zıplama platformu (sekme), hareketli hedef, 8 görevlik kampanya ve sonsuz rastgele görev modu:
+
+- **Fareyle nişan alma ve menü tıklaması (`src/game.c`, `src/engine_main.c`)**:
+  Oyun alanında fareyle sürükleyerek açı ve hızı doğrudan vektörle ayarlama,
+  bırakınca fırlatma; Fırlat düğmesine ve menüdeki görev kartlarına fareyle
+  tıklama eklendi.
+- **Zıplama platformu ve hareketli hedef (Görev 7–8)**: *Sekme Vadisi*nde
+  camgöbeği yaylı platform (`bounce.wav` + GPU sekme kıvılcımı, 2. parabol
+  yayı) ve *Hareketli İstasyon*da salınan iniş bölgesi eklendi.
+- **Sonsuz rastgele görev modu (`N` tuşu / menü düğmesi)**: Deterministik
+  üreteçle her seferinde çözülebilir yeni görevler üretir; seri ve en iyi seri
+  `YL3` profil dosyasında saklanır (`YL1`/`YL2` geriye uyumlu).
+
 ## 1.4.0 — 2026-12-28
 
 6 görevlik kampanya, yörünge kapısı, bonus enerji yıldızları, 3 yıldız/puan sistemi, kılavuz yayı ve `mathot` GPU parçacık/kamera sarsıntı katmanı:
