@@ -9,6 +9,7 @@
 | Aygıtsız ses nasıl sınanır? | [Ses testi](../README.md#aygıtsız-ses-testi) |
 | Motorlu pencere ve GPU testi nasıl çalışır? | [display](../src/display/README.md) |
 | Motorlu zaman ve girdi nasıl çalışır? | [controls](../src/controls/README.md) |
+| Motorlu oyun sesi nasıl çalışır? | [sound](../src/sound/README.md) |
 | Atış nasıl hesaplanıyor? | [Oyun akışı ve veri modeli](OYUN.md) |
 | Ne kararlaştırıldı? | [Kararlar](KARARLAR.md) |
 | Hangi sorular açık? | [Tasarım görüşmesi](TASLAK.md) |

@@ -16,6 +16,9 @@ STAGE="$(mktemp -d)"
 PKG="yorunge-lab-${VER}-Linux-x86_64"
 mkdir -p "$STAGE/$PKG"
 cp "$BUILD/matematik" "$STAGE/$PKG/yorunge-lab"
+if [[ -d "$ROOT/assets" ]]; then
+  cp -R "$ROOT/assets" "$STAGE/$PKG/assets"
+fi
 cp "$ROOT/README.md" "$STAGE/$PKG/"
 tar -C "$STAGE" -czf "$OUT_DIR/${PKG}.tar.gz" "$PKG"
 rm -rf "$STAGE"

@@ -1,4 +1,23 @@
-# Yörünge Lab · 20 Aralık 2026
+# Yörünge Lab · 28 Aralık 2026
+
+**Güncel teslim (`1.3.0` · `mathot 1.43.0` `63af0a5`):**
+
+- `external/mathot` alt modülü `v1.31.0` sürümünden güncel `v1.43.0` (`63af0a5`)
+  sürümüne taşındı.
+- `src/sound` modülü ile `mathot` `MtVfs` + `MtResources` + `MtAudio` üzerinden
+  4 prosedürel WAV efekti (`launch`, `hit`, `block`, `miss`) ve `S` sessiz
+  tuşu bağlandı.
+- `src/controls` ve `src/engine_main.c` içine `mt_input_bind_gamepad` /
+  `mt_input_push_gamepad` deterministik kumanda yolu eklendi; hem prototip hem
+  motorlu yolda `SDL_OpenGamepad` yaşam döngüsü ve `yorunge_profil.dat` profil
+  kalıcılığı bağlandı.
+- `src/view.c` sağ panelde `game_parabola_analytics` tepe yüksekliği ve uçuş
+  süresini gösterir.
+- Fedora 45, RTX 5070 Laptop, X11, tek işçi: bağımsız prototip 1/1 + `--smoke`,
+  motorlu Debug 5/5 (`game`, `engine.audio`, `engine.display`, `engine.controls`,
+  `engine.version`) + `--smoke`, ASan/UBSan+LSan 4/4 ve Release paket doğrulandı.
+
+## Önceki devir · 20 Aralık 2026
 
 [Karar 014](KARARLAR.md#014) ile motor entegrasyonu başladı.
 [Oyun v1.2.0](https://github.com/bigsidechannel/yorunge-lab/releases/tag/v1.2.0)

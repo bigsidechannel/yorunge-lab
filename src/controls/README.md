@@ -2,7 +2,7 @@
 
 [Uygulama](../engine_main.c) yalnız `YORUNGE_MATHOT=ON` iken bu katmanı kullanır.
 [Kurallar](../game.h) pencere veya motor başlığı içermez.
-SDL3 tuş kodları ile mathot v1.0.0 girdi eşleyicisi gerekir.
+SDL3 tuş kodları ve oyun kumandası düğmeleri ile `mathot` girdi eşleyicisi (`mt_input_bind`, `mt_input_bind_gamepad`) gerekir.
 
 ```c
 Controls c = {0};

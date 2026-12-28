@@ -115,5 +115,21 @@ int main(void) {
     CHECK(!c.count && g.angle == 35 && g.state == AIM);
   }
   mt_input_destroy(c.input);
+
+  // Kumanda yolu: bağlanma, yön + fırlatma, yerçekimi/rüzgar ve ayrılma.
+  CHECK(controls_init(&c, 0) == MT_SUCCESS);
+  g = game_start();
+  CHECK(controls_gamepad_connect(&c, 1) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_DPAD_RIGHT, MS) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_DPAD_UP, 2 * MS) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_LEFT_SHOULDER, 3 * MS) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_RIGHT_SHOULDER, 4 * MS) == MT_SUCCESS);
+  CHECK(controls_gamepad(&c, 1, MT_PAD_SOUTH, 5 * MS) == MT_SUCCESS);
+  CHECK(controls_frame(&c, &g, 10 * MS, false));
+  CHECK(g.angle == 36 && g.speed == 11 && g.gravity_mode == 1 &&
+        g.wind_level == 1 && g.state == FLIGHT);
+  CHECK(controls_gamepad_disconnect(&c, 1, 20 * MS) == MT_SUCCESS);
+  CHECK(!mt_input_gamepad_connected(c.input, 1));
+  mt_input_destroy(c.input);
   return 0;
 }

@@ -2,6 +2,23 @@
 
 ## Yayımlanmamış
 
+## 1.3.0 — 2026-12-28
+
+`mathot v1.43.0` motor geçişi, canlı ses efektleri, motorlu kumanda yolu, canlı parabol analitiği ve profil kalıcılığı:
+
+- **Motor geçişi (`mathot 1.43.0`)**: `external/mathot` alt modülü `63af0a5`
+  sürümüne yükseltildi; CMake ve CI sabitlemesi güncellendi.
+- **Canlı ses efektleri (`src/sound`)**: `mathot` `MtVfs`, `MtResources` ve
+  `MtAudio` ile `assets/audio/` içindeki prosedürel `launch.wav`, `hit.wav`,
+  `block.wav` ve `miss.wav` efektleri canlı oyunda tetiklenir; **S** tuşu
+  sessiz kipi açar/kapatır. Aygıtsız testler `tests/audio_test.c` ile doğrulanır.
+- **Motorlu kumanda yolu (`src/controls`)**: `mt_input_bind_gamepad`,
+  `mt_input_gamepad_connect/disconnect` ve `mt_input_push_gamepad` bağlandı;
+  `SDL_OpenGamepad` açma/kapama döngüsü hem motorlu hem prototip yolda düzeltildi.
+- **Canlı parabol analitiği ve profil kaydı**: `game_parabola_analytics`
+  tepe yüksekliği ve uçuş süresi sağ panelde canlı gösterilir; `yorunge_profil.dat`
+  açılışta yüklenir ve çıkışta kaydedilir.
+
 ## 1.2.0 — 2026-12-20
 
 Parabol tepe noktası / uçuş süresi analitiği ve `mathot v1.31.0` motor geçişi:

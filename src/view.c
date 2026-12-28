@@ -312,19 +312,23 @@ static void draw(cairo_t *c, const Game *g) {
   label(c, 890, 304, 14, pal.dim, "g (G): %.2f (%s)  |  W: %+d m/s",
         gravity_value(g), gname, g->wind_level);
   box(c, 890, 318, 250, 1, pal.grid);
-  label(c, 890, 344, 15, pal.dim, "%s",
+  const ParabolaAnalytics pa = game_parabola_analytics(g);
+  label(c, 890, 340, 15, pal.dim, "%s",
         tr(g, "Engelsiz menzil", "Unobstructed Range"));
-  label(c, 890, 379, 26, pal.ink, "%.2f m", range(g));
-  label(c, 890, 402, 12, pal.dim, "%s",
-        tr(g, "P: Son atış tekrarı  ·  E: CSV dışa aktar",
-           "P: Replay last shot  ·  E: Export CSV"));
+  label(c, 890, 371, 25, pal.ink, "%.2f m", pa.range_x);
+  label(c, 890, 392, 13, pal.blue,
+        tr(g, "Tepe: %.2f m  ·  Uçuş: %.2f s", "Peak: %.2f m  ·  Flight: %.2f s"),
+        pa.y_peak, pa.t_flight);
+  label(c, 890, 411, 12, pal.dim, "%s",
+        tr(g, "P: Tekrar · E: CSV · S: Ses",
+           "P: Replay · E: CSV · S: Sound"));
   const char *status_tr[] = {"Hedefe iniş yap.", "Kapsül uçuşta…",
                              "Hedefi kaçırdın.", "Engele çarptın.",
                              "Tam isabet!",      "Tüm görevler tamam!"};
   const char *status_en[] = {"Land on the target.", "Capsule in flight…",
                              "Missed target.",      "Hit the wall.",
                              "Direct hit!",         "All missions complete!"};
-  label(c, 890, 428, 17,
+  label(c, 890, 434, 16,
         g->state == BLOCKED || g->state == MISS ? pal.amber : pal.mint, "%s",
         g->english ? status_en[g->state] : status_tr[g->state]);
   const char *action =

@@ -5,7 +5,7 @@
 #include <mathot/input.h>
 
 /** @file controls.h
- * @brief Oyun tuşlarını sabit fizik adımlarına iletir.
+ * @brief Klavye ve oyun kumandası girdilerini sabit fizik adımlarına iletir.
  */
 
 /** @brief Çağıranın tuttuğu saat ve eşleyici. Başlatıldıktan sonra kopyalama.
@@ -28,6 +28,14 @@ MtResult controls_init(Controls *controls, uint64_t start_ns);
  */
 MtResult controls_key(Controls *controls, SDL_Keycode key, bool repeat,
                       uint64_t time_ns);
+/** @brief Pozitif kimlikli oyun kumandasını eşleyiciye bağlar. */
+MtResult controls_gamepad_connect(Controls *controls, uint32_t device_id);
+/** @brief Bağlı oyun kumandasını eşleyiciden ayırır. */
+MtResult controls_gamepad_disconnect(Controls *controls, uint32_t device_id,
+                                     uint64_t time_ns);
+/** @brief Bağlı oyun kumandasının düğme basışını zaman sırasıyla kuyruğa alır. */
+MtResult controls_gamepad(Controls *controls, uint32_t device_id,
+                          MtGamepadButton button, uint64_t time_ns);
 /** @brief Azalmayan kare zamanına (ns) kadar oyunu ilerletir.
  * Küçültmede zamanı dondurur. Görüntü yenilenmeliyse true döner.
  * İki nesne de çağırana aittir ve çağrı boyunca geçerli olmalıdır.

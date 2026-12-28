@@ -20,8 +20,9 @@ aynı görevde deneye devam et. **M** ile ana menüyü aç/kapat, **1 / 2 / 3** 
 deney kaydında sabit hız filtresini değiştir, **L** ile TR/EN dil değiştir,
 **C** ile renk körlüğü / yüksek karşıtlık kipini aç/kapat, **G** ile yerçekimini
 (Dünya/Mars/Ay), **W** ile yatay rüzgarı değiştir, **P** ile son atışı tekrar
-oynat, **E** ile deney tablosunu CSV olarak dışa aktar. Oyun kumandası
-(D-Pad + A/B/X/Y) desteklenir. Esc ile çık.
+oynat, **E** ile deney tablosunu CSV olarak dışa aktar, **S** ile oyun sesini
+aç/kapat. Dil, renk kipi ve görev ilerlemesi `yorunge_profil.dat` içinde
+saklanır. Oyun kumandası (D-Pad + A/B/X/Y + LB/RB) desteklenir. Esc ile çık.
 
 ## Matematik deneyi
 

@@ -1,18 +1,13 @@
 #include "controls/controls.h"
-#include <mathot/mathot.h>
+#include "sound/sound.h"
 #include <math.h>
+#include <mathot/mathot.h>
 #include <stdio.h>
 
 /** @file audio_test.c
- * @brief Aynı atışı sessiz ve yalnız belleğe karıştırılan test tonuyla sınar.
+ * @brief Hem motor tonu hem Yörünge Lab ses efektlerini aygıtsız sınar.
  */
-#define CHECK(condition)                                                       \
-  do {                                                                         \
-    if (!(condition)) {                                                        \
-      fprintf(stderr, "Satır %d: %s\n", __LINE__, #condition);                 \
-      return false;                                                            \
-    }                                                                          \
-  } while (0)
+#define CHECK(condition)                                                         do {                                                                             if (!(condition)) {                                                              fprintf(stderr, "Satır %d: %s\n", __LINE__, #condition);                      return false;                                                                }                                                                            } while (0)
 
 /** @brief Bir fizik adımı süresince iki kanalın da beklenen durumda olduğunu
  * doğrular. */
@@ -30,8 +25,8 @@ static bool mix_step(MtAudio *audio, bool audible) {
   return true;
 }
 
-static bool exercise(Controls *controls, MtResources *resources,
-                     MtAudio *audio) {
+static bool exercise_fixture(Controls *controls, MtResources *resources,
+                             MtAudio *audio) {
   Game game = game_start();
   CHECK(controls_init(controls, 0) == MT_SUCCESS);
   CHECK(mix_step(audio, false));
@@ -41,7 +36,6 @@ static bool exercise(Controls *controls, MtResources *resources,
     controls_frame(controls, &game, i * UINT64_C(10000000), false);
     if (i == 1)
       CHECK(game.state == FLIGHT);
-    // İlk 100 ms sessizdir. Tonu yalnız test başlatır ve bitmeden durdurur.
     if (i == 11) {
       MtAsset asset = {0};
       CHECK(mt_asset_acquire(resources, "audio/tone.wav", MT_ASSET_BYTES,
@@ -62,16 +56,46 @@ static bool exercise(Controls *controls, MtResources *resources,
   return true;
 }
 
+static bool exercise_game_sound(const char *asset_root) {
+  Sound s = {0};
+  CHECK(sound_init(&s, asset_root, MT_AUDIO_OFFLINE) && s.active);
+  CHECK(mix_step(s.audio, false));
+
+  // Fırlatma, isabet, engel ve ıskalama geçişlerinin her biri ses üretir.
+  const State pairs[][2] = {
+      {AIM, FLIGHT}, {FLIGHT, HIT}, {FLIGHT, BLOCKED}, {FLIGHT, MISS}};
+  for (size_t k = 0; k < sizeof(pairs) / sizeof(*pairs); ++k) {
+    sound_on_transition(&s, pairs[k][0], pairs[k][1]);
+    CHECK(mix_step(s.audio, true));
+    for (int i = 0; i < 40; ++i) {
+      float drain[480 * 2];
+      CHECK(mt_audio_mix(s.audio, drain, 480) == MT_SUCCESS);
+    }
+    sound_collect(&s);
+    CHECK(mix_step(s.audio, false));
+  }
+
+  // Sessiz kipte yeni geçiş ses üretmez.
+  CHECK(sound_toggle_mute(&s));
+  sound_on_transition(&s, AIM, FLIGHT);
+  CHECK(mix_step(s.audio, false));
+  CHECK(!sound_toggle_mute(&s));
+
+  sound_close(&s);
+  return true;
+}
+
 int main(int argc, char **argv) {
   MtVfs *files = NULL;
   MtResources *resources = NULL;
   MtAudio *audio = NULL;
   Controls controls = {0};
   bool ok =
-      argc == 2 && mt_vfs_open(argv[1], &files) == MT_SUCCESS &&
+      argc == 3 && mt_vfs_open(argv[1], &files) == MT_SUCCESS &&
       mt_resources_create(files, &resources) == MT_SUCCESS &&
       mt_audio_create(resources, MT_AUDIO_OFFLINE, &audio) == MT_SUCCESS &&
-      exercise(&controls, resources, audio);
+      exercise_fixture(&controls, resources, audio) &&
+      exercise_game_sound(argv[2]);
   mt_input_destroy(controls.input);
   mt_audio_destroy(audio);
   mt_resources_destroy(resources);

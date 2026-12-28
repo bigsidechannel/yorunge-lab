@@ -7,7 +7,7 @@
 | [Görünüm](view.h) | Uygulamadan ödünç alınan çizici ve dokuya oyunun anlık durumunu çizer. Başarısızlığı çağırana iletir. | [Grafik testi](../README.md#grafik-testi) |
 
 [Motorlu uygulama](engine_main.c) [display](display/README.md) ile Cairo sahnesini Vulkan penceresine sunar.
-Uygulama [controls](controls/README.md) ile eylemleri ve sabit adımları işler.
+Uygulama [controls](controls/README.md) ile klavye/kumanda eylemlerini ve sabit adımları, [sound](sound/README.md) ile `mathot` ses efektlerini işler.
 `--engine-version` sorgusu SDL başlatmadan sürümü okur.
 
 Örnek akışta uygulama önce `game_start` ile durumu alır. Oyuncu boşluğa

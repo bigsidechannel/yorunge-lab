@@ -116,18 +116,46 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer,
                                         SDL_LOGICAL_PRESENTATION_LETTERBOX))
     return false;
   Game game = game_start();
+  if (!smoke)
+    (void)game_load_profile(&game, "yorunge_profil.dat");
+  SDL_Gamepad *pads[8] = {0};
+  int pad_count = 0;
+  if (!smoke) {
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    for (int i = 0; ids && i < count && pad_count < 8; ++i) {
+      SDL_Gamepad *gp = SDL_OpenGamepad(ids[i]);
+      if (gp)
+        pads[pad_count++] = gp;
+    }
+    SDL_free(ids);
+  }
   Uint64 last = SDL_GetTicksNS();
-  bool dirty = true;
+  bool dirty = true, ok = true;
   int frames = 0;
   while (true) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       if (event.type == SDL_EVENT_QUIT ||
-          (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE))
-        return !smoke;
+          (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)) {
+        ok = !smoke;
+        goto cleanup;
+      }
       if (event.type == SDL_EVENT_KEY_DOWN)
         key(&game, event.key.key, event.key.repeat);
-      if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+      if (event.type == SDL_EVENT_GAMEPAD_ADDED && pad_count < 8) {
+        SDL_Gamepad *gp = SDL_OpenGamepad(event.gdevice.which);
+        if (gp)
+          pads[pad_count++] = gp;
+      } else if (event.type == SDL_EVENT_GAMEPAD_REMOVED) {
+        for (int i = 0; i < pad_count; ++i) {
+          if (SDL_GetGamepadID(pads[i]) == event.gdevice.which) {
+            SDL_CloseGamepad(pads[i]);
+            pads[i] = pads[--pad_count];
+            break;
+          }
+        }
+      } else if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
         gamepad_button(&game, event.gbutton.button);
       dirty = true;
     }
@@ -149,12 +177,22 @@ static bool run(SDL_Window *window, SDL_Renderer *renderer,
       continue;
     }
     dirty = false;
-    if (!view_draw(renderer, texture, &game) || !SDL_RenderPresent(renderer))
-      return false;
-    if (smoke && ++frames == 3)
-      return true;
+    if (!view_draw(renderer, texture, &game) || !SDL_RenderPresent(renderer)) {
+      ok = false;
+      goto cleanup;
+    }
+    if (smoke && ++frames == 3) {
+      ok = true;
+      goto cleanup;
+    }
     SDL_Delay(16);
   }
+cleanup:
+  if (!smoke)
+    (void)game_save_profile(&game, "yorunge_profil.dat");
+  for (int i = 0; i < pad_count; ++i)
+    SDL_CloseGamepad(pads[i]);
+  return ok;
 }
 
 int main(int argc, char **argv) {

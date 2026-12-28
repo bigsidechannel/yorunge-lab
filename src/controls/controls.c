@@ -1,6 +1,24 @@
 #include "controls.h"
 
-enum { LEFT, RIGHT, UP, DOWN, FIRE, MENU, RESET, FILTER, M1, M2, M3, LANG, COLOR, GRAV, WIND, REPLAY, CSV };
+enum {
+  LEFT,
+  RIGHT,
+  UP,
+  DOWN,
+  FIRE,
+  MENU,
+  RESET,
+  FILTER,
+  M1,
+  M2,
+  M3,
+  LANG,
+  COLOR,
+  GRAV,
+  WIND,
+  REPLAY,
+  CSV
+};
 enum {
   STEP_NS = 10000000,
   MAX_FRAME_NS = 50000000,
@@ -21,13 +39,30 @@ static const struct {
     {SDLK_G, GRAV, true},         {SDLK_W, WIND, true},
     {SDLK_P, REPLAY, true},       {SDLK_E, CSV, true},
 };
-enum { BINDINGS = sizeof(bindings) / sizeof(*bindings) };
+static const struct {
+  MtGamepadButton button;
+  unsigned action;
+} pad_bindings[] = {
+    {MT_PAD_DPAD_LEFT, LEFT},       {MT_PAD_DPAD_RIGHT, RIGHT},
+    {MT_PAD_DPAD_UP, UP},           {MT_PAD_DPAD_DOWN, DOWN},
+    {MT_PAD_SOUTH, FIRE},           {MT_PAD_EAST, MENU},
+    {MT_PAD_START, MENU},           {MT_PAD_WEST, FILTER},
+    {MT_PAD_NORTH, RESET},          {MT_PAD_LEFT_SHOULDER, GRAV},
+    {MT_PAD_RIGHT_SHOULDER, WIND},
+};
+enum {
+  BINDINGS = sizeof(bindings) / sizeof(*bindings),
+  PAD_BINDINGS = sizeof(pad_bindings) / sizeof(*pad_bindings)
+};
 
 MtResult controls_init(Controls *c, uint64_t start_ns) {
   *c = (Controls){.last_ns = start_ns};
   MtResult result = mt_input_create(STEP_NS, &c->input);
   for (unsigned i = 0; result == MT_SUCCESS && i < BINDINGS; ++i)
     result = mt_input_bind(c->input, bindings[i].key, bindings[i].action);
+  for (unsigned i = 0; result == MT_SUCCESS && i < PAD_BINDINGS; ++i)
+    result = mt_input_bind_gamepad(c->input, pad_bindings[i].button,
+                                   pad_bindings[i].action);
   return result;
 }
 
@@ -57,6 +92,52 @@ MtResult controls_key(Controls *c, SDL_Keycode key, bool repeat,
     return result;
   // MtStep sayıları taşır. Aynı adımda önce hangi tuşa basıldığını sakla.
   c->order[(c->head + c->count) % CAPACITY] = bindings[i].action;
+  ++c->count;
+  return MT_SUCCESS;
+}
+
+MtResult controls_gamepad_connect(Controls *c, uint32_t device_id) {
+  if (!c || !c->input || device_id == 0)
+    return MT_ERROR_INVALID_ARGUMENT;
+  return mt_input_gamepad_connect(c->input, device_id);
+}
+
+MtResult controls_gamepad_disconnect(Controls *c, uint32_t device_id,
+                                     uint64_t time_ns) {
+  if (!c || !c->input || device_id == 0)
+    return MT_ERROR_INVALID_ARGUMENT;
+  if (!mt_input_gamepad_connected(c->input, device_id))
+    return MT_SUCCESS;
+  return mt_input_gamepad_disconnect(
+      c->input, (MtGamepadDisconnect){device_id, game_time(c, time_ns)});
+}
+
+MtResult controls_gamepad(Controls *c, uint32_t device_id,
+                          MtGamepadButton button, uint64_t time_ns) {
+  if (!c || !c->input)
+    return MT_ERROR_INVALID_ARGUMENT;
+  unsigned i = 0;
+  while (i < PAD_BINDINGS && pad_bindings[i].button != button)
+    ++i;
+  if (i == PAD_BINDINGS || c->paused)
+    return MT_SUCCESS;
+  if (!mt_input_gamepad_connected(c->input, device_id)) {
+    MtResult reg = mt_input_gamepad_connect(c->input, device_id);
+    if (reg != MT_SUCCESS)
+      return reg;
+  }
+  if (c->count == CAPACITY)
+    return MT_ERROR_OUT_OF_MEMORY;
+  uint64_t time = game_time(c, time_ns);
+  MtResult result = mt_input_push_gamepad(
+      c->input, (MtGamepadEvent){time, device_id, button, true});
+  if (result != MT_SUCCESS)
+    return result;
+  result = mt_input_push_gamepad(
+      c->input, (MtGamepadEvent){time, device_id, button, false});
+  if (result != MT_SUCCESS)
+    return result;
+  c->order[(c->head + c->count) % CAPACITY] = pad_bindings[i].action;
   ++c->count;
   return MT_SUCCESS;
 }
